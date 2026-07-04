@@ -1,0 +1,17 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GreenMak">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E7D5B"/>
+      <stop offset="1" stop-color="#1F5F44"/>
+    </linearGradient>
+  </defs>
+  <!-- Fond plein (zone maskable : le motif reste dans les 80% centraux) -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="392" cy="120" r="150" fill="#ffffff" opacity="0.06"/>
+  <!-- Feuille / boucle de recyclage -->
+  <path d="M150 350c-14-92 52-168 156-168-3 84-52 148-116 154"
+        fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M292 196c20-26 52-40 86-40-14 40-40 66-74 72"
+        fill="none" stroke="#EAF4EC" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="196" cy="316" r="20" fill="#ffffff"/>
+</svg>

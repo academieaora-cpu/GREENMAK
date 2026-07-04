@@ -1,0 +1,12 @@
+# Dépendances (le projet n'en a aucune — sans build)
+node_modules/
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Divers
+*.tmp

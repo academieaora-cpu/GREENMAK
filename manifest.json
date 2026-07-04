@@ -1,0 +1,26 @@
+{
+  "name": "GreenMak — Recyclage & Énergie renouvelable",
+  "short_name": "GreenMak",
+  "description": "Plateforme éco-responsable qui valorise les déchets recyclés en produits utiles. Recyclage, économie circulaire et énergie renouvelable — 100% client-side.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/greenmak/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0F1712",
+  "theme_color": "#2E7D5B",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["shopping", "lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Explication des tris", "short_name": "Tri", "url": "./#tri" },
+    { "name": "Vente & achat", "short_name": "Marketplace", "url": "./#market" }
+  ]
+}

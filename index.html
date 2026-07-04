@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+  <meta name="description" content="GreenMak — plateforme éco-responsable de recyclage, d'économie circulaire et d'énergie renouvelable. PWA 100% client-side, sans backend."/>
+  <meta name="theme-color" content="#2E7D5B" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#0F1712" media="(prefers-color-scheme: dark)"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="GreenMak"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <style>
+    /* Reset minimal (l'app fournit le reste de son style) */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    img,svg{max-width:100%}
+  </style>
+  <title>GreenMak — Recyclage & Énergie renouvelable</title>
+</head>
+<body>
+<!--
+  GreenMak — MVP PWA éco-responsable (100% client-side)
+  ----------------------------------------------------
+  - Aucun backend, aucune base de données, aucun BaaS.
+  - Données MOCK en dur (objets JS) + persistance via localStorage.
+  - Navigation SPA maison (pile d'historique), bottom-bar 4 entrées.
+  - Toutes les images sont des SVG inline (aucune ressource externe).
+  - Sécurité : échappement systématique du contenu saisi par l'utilisateur (esc()).
+-->
+<style>
+/* ============================================================
+   1. TOKENS — palette éco (thème clair + sombre pilotés par --tokens)
+   ============================================================ */
+:root{
+  --bg:#E7EDE2; --surface:#F6F8F2; --card:#FFFFFF; --card-2:#F0F4EA;
+  --ink:#16241C; --ink-2:#47564C; --ink-3:#7C897F; --line:#E2E8DC;
+  --brand:#2E7D5B; --brand-strong:#1F5F44; --brand-soft:#E4F0E8;
+  --ocean:#1E7A8C; --ocean-soft:#E0EFF1;
+  --clay:#C46B3D; --clay-soft:#F6E7DC; --gold:#A8842B;
+  --sold:#8A8F86; --danger:#B4462F;
+  --radius:18px; --radius-sm:12px; --radius-lg:26px;
+  --shadow-sm:0 2px 8px rgba(20,40,28,.06);
+  --shadow:0 10px 30px rgba(20,40,28,.10);
+  --shadow-lg:0 24px 60px rgba(15,30,22,.22);
+  --nav-h:66px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#080D0A; --surface:#0F1712; --card:#16211B; --card-2:#1C2922;
+    --ink:#E9F1E9; --ink-2:#AEBBB1; --ink-3:#7E8C82; --line:#25332B;
+    --brand:#4FB985; --brand-strong:#69C89A; --brand-soft:#173227;
+    --ocean:#3FB0C4; --ocean-soft:#123033;
+    --clay:#DB8B5C; --clay-soft:#33241A; --gold:#C9A85A;
+    --shadow-sm:0 2px 8px rgba(0,0,0,.3); --shadow:0 12px 34px rgba(0,0,0,.45);
+    --shadow-lg:0 26px 64px rgba(0,0,0,.6);
+  }
+}
+/* Le sélecteur data-theme (toggle in-app ET toggle du visualiseur d'artifact) prime sur le média. */
+:root[data-theme="light"]{
+  --bg:#E7EDE2; --surface:#F6F8F2; --card:#FFFFFF; --card-2:#F0F4EA;
+  --ink:#16241C; --ink-2:#47564C; --ink-3:#7C897F; --line:#E2E8DC;
+  --brand:#2E7D5B; --brand-strong:#1F5F44; --brand-soft:#E4F0E8;
+  --ocean:#1E7A8C; --ocean-soft:#E0EFF1; --clay:#C46B3D; --clay-soft:#F6E7DC;
+  --sold:#8A8F86; --shadow-sm:0 2px 8px rgba(20,40,28,.06);
+  --shadow:0 10px 30px rgba(20,40,28,.10); --shadow-lg:0 24px 60px rgba(15,30,22,.22);
+}
+:root[data-theme="dark"]{
+  --bg:#080D0A; --surface:#0F1712; --card:#16211B; --card-2:#1C2922;
+  --ink:#E9F1E9; --ink-2:#AEBBB1; --ink-3:#7E8C82; --line:#25332B;
+  --brand:#4FB985; --brand-strong:#69C89A; --brand-soft:#173227;
+  --ocean:#3FB0C4; --ocean-soft:#123033; --clay:#DB8B5C; --clay-soft:#33241A;
+  --sold:#8A8F86; --shadow-sm:0 2px 8px rgba(0,0,0,.3);
+  --shadow:0 12px 34px rgba(0,0,0,.45); --shadow-lg:0 26px 64px rgba(0,0,0,.6);
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -10%, color-mix(in srgb,var(--brand) 14%,var(--bg)) 0%, var(--bg) 60%);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  display:flex; justify-content:center; min-height:100dvh;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+input,textarea,select{font-family:inherit; font-size:15px}
+img,svg{display:block; max-width:100%}
+a{color:var(--brand); text-decoration:none}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+:focus-visible{outline:2.5px solid var(--brand); outline-offset:2px; border-radius:6px}
+
+/* ============================================================
+   3. APP-SHELL (colonne "device" centrée)
+   ============================================================ */
+.app{
+  position:relative; display:flex; flex-direction:column;
+  width:min(460px,100%); height:100dvh; background:var(--surface);
+  overflow:hidden;
+}
+@media (min-width:520px){
+  body{padding:24px 16px; align-items:center}
+  .app{
+    height:min(900px,94dvh); border-radius:34px; box-shadow:var(--shadow-lg);
+    border:1px solid var(--line); overflow:hidden;
+  }
+}
+.app__main{
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
+  padding-bottom:14px;
+}
+.app__main::-webkit-scrollbar{width:0}
+.view{animation:fade .28s ease both}
+@keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; scroll-behavior:auto!important}}
+
+/* ============================================================
+   4. HEADER
+   ============================================================ */
+.hdr{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:12px;
+  padding:14px 18px 12px; background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+}
+.hdr__brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0}
+.hdr__logo{width:34px; height:34px; flex:none}
+.hdr__title{font-size:18px; font-weight:750; letter-spacing:-.02em; line-height:1}
+.hdr__title small{display:block; font-size:10.5px; font-weight:600; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--brand); margin-top:3px}
+.hdr__back{width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  background:var(--card-2); flex:none}
+.icon-btn{position:relative; width:40px; height:40px; border-radius:13px; display:grid;
+  place-items:center; background:var(--card-2); color:var(--ink); flex:none}
+.icon-btn:active{transform:scale(.94)}
+.badge-count{position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 4px;
+  border-radius:9px; background:var(--clay); color:#fff; font-size:11px; font-weight:700;
+  display:grid; place-items:center; border:2px solid var(--surface)}
+
+/* ============================================================
+   5. BOTTOM NAV — 4 entrées
+   ============================================================ */
+.nav{
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background:color-mix(in srgb,var(--card) 92%,transparent);
+  backdrop-filter:blur(16px); border-top:1px solid var(--line);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom)); z-index:30;
+}
+.nav__item{display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 2px; border-radius:14px; color:var(--ink-3); font-size:10.5px; font-weight:650;
+  transition:color .18s}
+.nav__item svg{width:23px; height:23px; transition:transform .18s}
+.nav__item.is-active{color:var(--brand)}
+.nav__item.is-active svg{transform:translateY(-1px)}
+.nav__dot{width:5px; height:5px; border-radius:50%; background:var(--brand);
+  opacity:0; transition:opacity .18s; margin-top:-1px}
+.nav__item.is-active .nav__dot{opacity:1}
+
+/* ============================================================
+   6. PRIMITIVES
+   ============================================================ */
+.wrap{padding:16px 18px}
+.stack{display:flex; flex-direction:column; gap:14px}
+.row{display:flex; align-items:center; gap:10px}
+.between{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.sec-title{font-size:16.5px; font-weight:740; letter-spacing:-.01em; margin:0}
+.sec-sub{font-size:13px; color:var(--ink-3); margin:2px 0 0}
+.link-more{font-size:12.5px; font-weight:650; color:var(--brand); display:flex; align-items:center; gap:2px}
+.muted{color:var(--ink-3)}
+.eyebrow{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--brand)}
+.price{font-weight:760; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.divider{height:1px; background:var(--line); margin:4px 0}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:13px 18px; border-radius:14px; font-weight:700; font-size:14.5px;
+  background:var(--brand); color:#fff; box-shadow:var(--shadow-sm); transition:transform .12s, filter .12s}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn:hover{filter:brightness(1.04)}
+.btn--block{display:flex; width:100%}
+.btn--ghost{background:var(--card-2); color:var(--ink); box-shadow:none}
+.btn--ocean{background:var(--ocean)}
+.btn--outline{background:transparent; color:var(--brand); box-shadow:inset 0 0 0 1.5px var(--brand)}
+.btn--sm{padding:9px 13px; font-size:13px; border-radius:11px}
+
+.chip{display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:999px;
+  background:var(--card-2); color:var(--ink-2); font-size:13px; font-weight:600; white-space:nowrap;
+  border:1px solid transparent; transition:.15s}
+.chip.is-on{background:var(--brand); color:#fff; border-color:var(--brand)}
+.chip svg{width:16px; height:16px}
+
+.scroller{display:flex; gap:12px; overflow-x:auto; padding:2px 18px 6px; scroll-snap-type:x mandatory}
+.scroller::-webkit-scrollbar{height:0}
+.chips-row{display:flex; gap:8px; overflow-x:auto; padding:2px 18px 10px}
+.chips-row::-webkit-scrollbar{height:0}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow-sm)}
+
+/* badges durabilité */
+.badge{display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:9px;
+  font-size:11.5px; font-weight:700; letter-spacing:.01em}
+.badge svg{width:13px; height:13px}
+.badge--eco{background:var(--brand-soft); color:var(--brand-strong)}
+.badge--co2{background:var(--ocean-soft); color:var(--ocean)}
+.badge--clay{background:var(--clay-soft); color:var(--clay)}
+.badge--free{background:var(--brand); color:#fff}
+.badge--sold{background:color-mix(in srgb,var(--sold) 20%,transparent); color:var(--sold)}
+.badge--dispo{background:var(--brand-soft); color:var(--brand-strong)}
+
+/* ============================================================
+   7. HERO / HOME
+   ============================================================ */
+.hero{position:relative; margin:16px 18px 0; border-radius:var(--radius-lg); overflow:hidden;
+  color:#fff; box-shadow:var(--shadow); isolation:isolate}
+.hero__art{position:absolute; inset:0; width:100%; height:100%; z-index:-1}
+.hero__body{padding:22px 20px 20px;
+  background:linear-gradient(102deg, rgba(9,26,17,.62) 0%, rgba(9,26,17,.34) 46%, rgba(9,26,17,0) 80%)}
+.hero h1{font-size:24px; line-height:1.12; letter-spacing:-.025em; margin:0 0 8px; text-wrap:balance;
+  max-width:15ch}
+.hero p{font-size:13.5px; line-height:1.5; margin:0 0 16px; max-width:34ch; color:rgba(255,255,255,.92)}
+.hero .btn{background:#fff; color:var(--brand-strong)}
+
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:16px 18px 4px}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 12px; text-align:center}
+.stat b{display:block; font-size:19px; font-weight:780; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.stat span{font-size:11px; color:var(--ink-3); font-weight:600; letter-spacing:.01em}
+.stat.brand b{color:var(--brand)} .stat.ocean b{color:var(--ocean)} .stat.clay b{color:var(--clay)}
+
+/* ============================================================
+   8. CARTES PRODUIT / DÉCHET
+   ============================================================ */
+.pcard{width:210px; flex:none; scroll-snap-align:start; display:flex; flex-direction:column}
+.pcard__media{position:relative; aspect-ratio:4/3; background:var(--card-2)}
+.pcard__media svg{width:100%; height:100%}
+.pcard__fav{position:absolute; top:9px; right:9px; width:32px; height:32px; border-radius:10px;
+  background:color-mix(in srgb,var(--card) 80%,transparent); backdrop-filter:blur(6px);
+  display:grid; place-items:center; color:var(--ink)}
+.pcard__fav.is-on{color:var(--clay)}
+.pcard__badges{position:absolute; left:9px; bottom:9px; display:flex; gap:5px; flex-wrap:wrap; max-width:88%}
+.pcard__body{padding:11px 12px 12px; display:flex; flex-direction:column; gap:5px; flex:1}
+.pcard__name{font-size:14px; font-weight:700; line-height:1.25; letter-spacing:-.01em}
+.pcard__meta{font-size:11.5px; color:var(--ink-3); display:flex; align-items:center; gap:5px}
+.pcard__foot{margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:6px}
+.pcard__price{font-size:15px} .pcard__price .cur{font-size:12px; color:var(--ink-3); margin-left:1px}
+
+/* grille marketplace */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 18px}
+.grid2 .pcard{width:auto}
+
+/* liste déchets */
+.wlist{display:flex; flex-direction:column; gap:12px; padding:14px 18px}
+.wcard{display:flex; gap:12px; padding:12px; align-items:stretch}
+.wcard__media{width:88px; flex:none; border-radius:12px; overflow:hidden; background:var(--card-2)}
+.wcard__media svg{width:100%; height:100%; aspect-ratio:1}
+.wcard__body{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px}
+.wcard__title{font-size:14px; font-weight:700; line-height:1.25}
+.wcard__tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px}
+.tag{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; color:var(--ink-2);
+  background:var(--card-2); padding:4px 8px; border-radius:8px}
+.tag svg{width:12px; height:12px}
+
+.segment{display:flex; gap:4px; padding:4px; margin:14px 18px 0; background:var(--card-2);
+  border-radius:14px; border:1px solid var(--line)}
+.segment button{flex:1; padding:10px; border-radius:11px; font-weight:680; font-size:13.5px; color:var(--ink-2)}
+.segment button.is-on{background:var(--card); color:var(--ink); box-shadow:var(--shadow-sm)}
+
+/* ============================================================
+   9. DÉTAILS
+   ============================================================ */
+.detail-media{aspect-ratio:1; background:var(--card-2)}
+.detail-media svg{width:100%; height:100%}
+.seller{display:flex; align-items:center; gap:11px; padding:12px; border-radius:14px; background:var(--card-2)}
+.avatar{width:44px; height:44px; border-radius:50%; flex:none; overflow:hidden}
+.avatar svg{width:100%; height:100%}
+.chips-info{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.info-tile{background:var(--card-2); border-radius:13px; padding:11px 12px}
+.info-tile span{font-size:11px; color:var(--ink-3); font-weight:600; display:block; margin-bottom:3px}
+.info-tile b{font-size:14px; font-weight:700}
+.mtag{display:inline-block; padding:6px 11px; border-radius:9px; background:var(--brand-soft);
+  color:var(--brand-strong); font-size:12.5px; font-weight:650; margin:0 6px 6px 0}
+
+.actionbar{position:sticky; bottom:0; display:flex; gap:10px; padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--surface) 88%,transparent); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line)}
+
+/* ============================================================
+   10. TRI (catégories déchets)
+   ============================================================ */
+.cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 18px}
+.cat{position:relative; border-radius:var(--radius); padding:15px; overflow:hidden; color:#fff;
+  min-height:118px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm)}
+.cat__icon{width:34px; height:34px}
+.cat__name{font-size:15.5px; font-weight:730; letter-spacing:-.01em}
+.cat__n{font-size:11.5px; opacity:.9; font-weight:600}
+.cat__blob{position:absolute; right:-24px; top:-24px; width:90px; height:90px; border-radius:50%;
+  background:rgba(255,255,255,.16)}
+
+.guide-hero{margin:16px 18px 0; border-radius:var(--radius-lg); overflow:hidden; color:#fff; position:relative}
+.guide-hero__art{aspect-ratio:16/9}
+.guide-hero__art svg{width:100%; height:100%}
+.list-check{display:flex; flex-direction:column; gap:9px}
+.lc{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.4}
+.lc__i{width:22px; height:22px; border-radius:7px; flex:none; display:grid; place-items:center; margin-top:1px}
+.lc--ok .lc__i{background:var(--brand-soft); color:var(--brand-strong)}
+.lc--no .lc__i{background:color-mix(in srgb,var(--danger) 14%,transparent); color:var(--danger)}
+.lc--tip .lc__i{background:var(--ocean-soft); color:var(--ocean)}
+
+.impact{display:flex; gap:12px; align-items:center; padding:15px; border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--ocean-soft),var(--brand-soft)); border:1px solid var(--line)}
+.impact b{font-size:20px; font-weight:780; color:var(--ocean); display:block; font-variant-numeric:tabular-nums}
+.impact .lbl{font-size:12px; color:var(--ink-2); font-weight:600}
+
+.acc{border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--card)}
+.acc summary{list-style:none; padding:14px 15px; font-weight:650; font-size:14px; display:flex;
+  justify-content:space-between; align-items:center; gap:10px; cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .plus{transition:transform .2s; color:var(--brand)}
+.acc[open] summary .plus{transform:rotate(45deg)}
+.acc p{margin:0; padding:0 15px 15px; font-size:13.5px; line-height:1.55; color:var(--ink-2)}
+
+/* ============================================================
+   11. PROFIL / AUTH / FORMULAIRES
+   ============================================================ */
+.prof-head{display:flex; flex-direction:column; align-items:center; gap:10px; padding:22px 18px 6px; text-align:center}
+.prof-avatar{width:88px; height:88px; border-radius:50%; overflow:hidden; box-shadow:var(--shadow); border:3px solid var(--card)}
+.prof-name{font-size:20px; font-weight:770; letter-spacing:-.02em}
+.prof-handle{font-size:13px; color:var(--brand); font-weight:640}
+.prof-bio{font-size:13.5px; color:var(--ink-2); line-height:1.5; max-width:30ch; margin:4px auto 0}
+.prof-stats{display:flex; gap:0; margin:14px 18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:16px; overflow:hidden}
+.prof-stats div{flex:1; text-align:center; padding:13px 6px}
+.prof-stats div+div{border-left:1px solid var(--line)}
+.prof-stats b{display:block; font-size:17px; font-weight:760; font-variant-numeric:tabular-nums}
+.prof-stats span{font-size:11px; color:var(--ink-3); font-weight:600}
+
+.tabs{display:flex; gap:6px; padding:16px 18px 6px; overflow-x:auto}
+.tabs button{padding:8px 14px; border-radius:11px; font-weight:650; font-size:13px; color:var(--ink-2);
+  background:var(--card-2); white-space:nowrap}
+.tabs button.is-on{background:var(--ink); color:var(--surface)}
+
+.set-group{margin:8px 18px; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.set-row{display:flex; align-items:center; gap:12px; padding:14px 15px}
+.set-row+.set-row{border-top:1px solid var(--line)}
+.set-row .set-ic{width:34px; height:34px; border-radius:10px; background:var(--card-2); display:grid; place-items:center; flex:none; color:var(--brand)}
+.set-row .set-txt{flex:1}
+.set-row .set-txt b{font-size:14px; font-weight:650; display:block}
+.set-row .set-txt span{font-size:12px; color:var(--ink-3)}
+.switch{width:46px; height:27px; border-radius:14px; background:var(--line); position:relative; flex:none; transition:.2s}
+.switch.is-on{background:var(--brand)}
+.switch::after{content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%;
+  background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.is-on::after{transform:translateX(19px)}
+.seg-mini{display:flex; gap:4px; background:var(--card-2); border-radius:10px; padding:3px}
+.seg-mini button{padding:6px 11px; border-radius:8px; font-size:12.5px; font-weight:650; color:var(--ink-2)}
+.seg-mini button.is-on{background:var(--card); color:var(--ink); box-shadow:var(--shadow-sm)}
+
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:12.5px; font-weight:650; color:var(--ink-2); letter-spacing:.01em}
+.field input,.field textarea,.field select{padding:13px 14px; border-radius:13px; border:1.5px solid var(--line);
+  background:var(--card); color:var(--ink); transition:border-color .15s}
+.field input:focus,.field textarea:focus{outline:none; border-color:var(--brand)}
+.field textarea{resize:vertical; min-height:80px}
+
+.gate{padding:40px 26px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px}
+.gate__art{width:150px; height:150px}
+.gate h2{font-size:21px; font-weight:760; letter-spacing:-.02em; margin:0; text-wrap:balance}
+.gate p{font-size:14px; color:var(--ink-2); line-height:1.5; margin:0; max-width:30ch}
+
+.auth-tabs{display:flex; margin:0 0 6px; background:var(--card-2); border-radius:13px; padding:4px}
+.auth-tabs button{flex:1; padding:11px; border-radius:10px; font-weight:680; font-size:14px; color:var(--ink-2)}
+.auth-tabs button.is-on{background:var(--card); color:var(--ink); box-shadow:var(--shadow-sm)}
+
+/* messagerie */
+.thread-list{display:flex; flex-direction:column}
+.thread{display:flex; gap:12px; padding:13px 18px; align-items:center; border-bottom:1px solid var(--line)}
+.thread .avatar{width:48px; height:48px}
+.thread__body{flex:1; min-width:0}
+.thread__name{font-size:14.5px; font-weight:680}
+.thread__last{font-size:12.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:24ch}
+.chat{display:flex; flex-direction:column; gap:9px; padding:16px 18px}
+.bubble{max-width:78%; padding:10px 13px; border-radius:16px; font-size:13.5px; line-height:1.4}
+.bubble--them{align-self:flex-start; background:var(--card-2); border-bottom-left-radius:5px}
+.bubble--me{align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:5px}
+.bubble time{display:block; font-size:10px; opacity:.7; margin-top:3px}
+.composer{position:sticky; bottom:0; display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--surface) 90%,transparent); backdrop-filter:blur(10px); border-top:1px solid var(--line)}
+.composer input{flex:1; padding:12px 14px; border-radius:22px; border:1.5px solid var(--line); background:var(--card)}
+.composer button{width:44px; height:44px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; flex:none}
+
+/* panier */
+.cart-item{display:flex; gap:12px; padding:12px; align-items:center}
+.cart-item__media{width:64px; height:64px; border-radius:11px; overflow:hidden; background:var(--card-2); flex:none}
+.qty{display:flex; align-items:center; gap:10px; background:var(--card-2); border-radius:10px; padding:4px}
+.qty button{width:28px; height:28px; border-radius:8px; background:var(--card); display:grid; place-items:center; font-weight:700}
+.summary{margin:14px 18px; padding:16px; border-radius:var(--radius); background:var(--card); border:1px solid var(--line)}
+.summary .between{padding:5px 0}
+.summary .total{font-size:18px; font-weight:780}
+
+.empty{padding:56px 30px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--ink-3)}
+.empty svg{width:76px; height:76px; opacity:.7}
+.empty b{font-size:16px; color:var(--ink); font-weight:700}
+
+/* toast + install */
+.toast-wrap{position:fixed; left:50%; bottom:calc(var(--nav-h) + 20px); transform:translateX(-50%);
+  z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:90vw}
+.toast{background:var(--ink); color:var(--surface); padding:11px 16px; border-radius:13px; font-size:13.5px;
+  font-weight:600; box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:8px;
+  animation:toastIn .3s ease both}
+.toast svg{width:17px; height:17px; color:var(--brand-strong)}
+@keyframes toastIn{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
+.install{margin:14px 18px 0; display:flex; align-items:center; gap:12px; padding:13px 15px; border-radius:16px;
+  background:linear-gradient(135deg,var(--brand),var(--ocean)); color:#fff; box-shadow:var(--shadow)}
+.install b{font-size:14px} .install span{font-size:11.5px; opacity:.9}
+.install button{margin-left:auto; background:#fff; color:var(--brand-strong); padding:8px 13px; border-radius:10px; font-weight:700; font-size:12.5px}
+
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+
+<div class="app" id="app">
+  <main class="app__main" id="screen" role="main"></main>
+  <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+</div>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   GreenMak — logique applicative (vanilla JS, aucun framework requis)
+   ============================================================ */
+
+/* ---------- Utilitaires ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const el = id=>document.getElementById(id);
+/* Échappement anti-XSS : tout contenu dynamique/saisi passe par esc(). */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => n===0 ? "Gratuit" : `${n.toLocaleString('fr-FR')} <span class="cur">€</span>`;
+const nowT = ()=> new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- Persistance localStorage (namespace gm.) ---------- */
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem('gm.'+k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('gm.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ============================================================
+   ICÔNES SVG (inline, currentColor)
+   ============================================================ */
+const I = {
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"/><path d="M10 20v-5h4v5"/>',
+  sort:'<path d="M8 4.5A7.5 7.5 0 0 1 19 8"/><path d="m19 3 .6 4.6L15 8"/><path d="M16 19.5A7.5 7.5 0 0 1 5 16"/><path d="m5 21-.6-4.6L9 16"/><path d="M12 8.5 9.5 13h5L12 8.5"/>',
+  market:'<path d="M4 8h16l-1 4.5a2 2 0 0 1-2 1.6H7a2 2 0 0 1-2-1.6L4 8Z"/><path d="M5.5 8 8 3.5h8L18.5 8"/><path d="M7 14v5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-5"/>',
+  user:'<circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11.2a1 1 0 0 0 1 .8h8.5a1 1 0 0 0 1-.78L20 8H6"/>',
+  chat:'<path d="M20 12a7.5 7.5 0 0 1-10.6 6.8L4 20l1.3-4.2A7.5 7.5 0 1 1 20 12Z"/>',
+  heart:'<path d="M12 20s-7-4.4-9.2-8.4C1.2 8.7 2.6 5.5 5.8 5.5c2 0 3.2 1.3 4.2 2.6 1-1.3 2.2-2.6 4.2-2.6 3.2 0 4.6 3.2 3 6.1C19 15.6 12 20 12 20Z"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/>',
+  pin:'<path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+  check:'<path d="M5 12.5 10 17l9-10"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  star:'<path d="m12 3.5 2.4 5 5.5.8-4 3.8 1 5.4L12 21l-4.9 2.5 1-5.4-4-3.8 5.5-.8L12 3.5Z"/>',
+  truck:'<path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  box:'<path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+  send:'<path d="M4 12 20 4l-6 16-3-7-7-1Z"/>',
+  bell:'<path d="M18 15v-4a6 6 0 1 0-12 0v4l-1.5 2.5h15L18 15Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.3 3.6 8.5S14.4 18.2 12 20.5C9.6 18.2 8.4 15.2 8.4 12S9.6 5.8 12 3.5Z"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>',
+  leaf:'<path d="M5 19C4 12 9 5 19 5c0 10-7 15-14 14Z"/><path d="M5 19C8 15 12 12 16 10"/>',
+  co2:'<path d="M17 17a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.5 3.5 0 0 0 7 17h10Z"/>',
+  logout:'<path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 12h9M16 8l3 4-3 4"/>',
+  tag:'<path d="M4 4h7l9 9-7 7-9-9V4Z"/><circle cx="8" cy="8" r="1.4"/>',
+  spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3"/>',
+  bolt:'<path d="M13 3 5 13h5l-1 8 8-11h-5l1-7Z"/>',
+  history:'<path d="M4 12a8 8 0 1 0 3-6.2M4 5v3h3"/><path d="M12 8v4l3 2"/>',
+  chevR:'<path d="M9 5l7 7-7 7"/>'
+};
+const svg = (p,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ico = (name,w)=>svg(I[name]||"",w);
+
+/* Icônes de catégories de déchets (SVG dédiés) */
+const CATICON = {
+  plastic:'<path d="M9 3h6M10 3v2.5a3 3 0 0 1-.6 1.8L8 9.5V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9.5l-1.4-2.2A3 3 0 0 1 14 5.5V3"/><path d="M8 13h8"/>',
+  paper:'<path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 11h6M9 15h6M9 8h3"/>',
+  glass:'<path d="M8 3h8l-1 5a5 5 0 0 1-1.5 3l-.5.5V19h3v2H7v-2h3v-7.5l-.5-.5A5 5 0 0 1 8 8L8 3Z"/>',
+  metal:'<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M7 8h10M9 4v-1M15 4v-1"/><path d="M10 12h4"/>',
+  organic:'<path d="M12 21c4 0 7-3 7-7 0-3-2-6-7-6S5 11 5 14c0 4 3 7 7 7Z"/><path d="M12 8c0-2 1-4 4-5-1 3-2 4-4 5Z"/>',
+  ewaste:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><rect x="10" y="10" width="4" height="4" rx="1"/>',
+  textile:'<path d="M8.5 4 12 6l3.5-2L20 7l-2.5 3-1.5-.8V20H8V9.2L6.5 10 4 7l4.5-3Z"/>'
+};
+
+/* ============================================================
+   IMAGERIE SVG (illustrations / avatars / produits)
+   ============================================================ */
+/* Bannière paysage éco : soleil, collines, éolienne, feuille recyclage */
+function bannerArt(){
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1F5F44"/><stop offset="1" stop-color="#2E7D5B"/></linearGradient>
+      <linearGradient id="bsun" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F2C14E"/><stop offset="1" stop-color="#E89B3C"/></linearGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#bsky)"/>
+    <circle cx="300" cy="70" r="42" fill="url(#bsun)" opacity=".9"/>
+    <circle cx="300" cy="70" r="60" fill="#F2C14E" opacity=".14"/>
+    <path d="M0 165 Q80 130 160 158 T400 150 V220 H0 Z" fill="#1A4E38" opacity=".9"/>
+    <path d="M0 185 Q120 155 240 180 T400 175 V220 H0 Z" fill="#153F2E"/>
+    <g stroke="#EAF4EC" stroke-width="3" fill="none" stroke-linecap="round">
+      <line x1="90" y1="120" x2="90" y2="185"/>
+      <g fill="#EAF4EC" stroke="none"><path d="M90 118 l4 -30 8 4 Z"/><path d="M90 118 l-30 8 4 8 Z"/><path d="M90 118 l26 22 -8 6 Z"/></g>
+      <circle cx="90" cy="120" r="4" fill="#2E7D5B"/>
+    </g>
+    <g transform="translate(200 96)" fill="#EAF4EC" opacity=".95">
+      <path d="M0-26 A26 26 0 0 1 22 13 l-9-5 -3 8 A20 20 0 0 0 0-20 Z"/>
+      <path d="M22 13 A26 26 0 0 1-22 13 l1-10 8 3 A20 20 0 0 0 18 5 Z"/>
+      <path d="M-22 13 A26 26 0 0 1 0-26 l8 6 -6 6 A20 20 0 0 0-13 8 Z"/>
+    </g>
+  </svg>`;
+}
+/* Illustrations d'atelier de tri (fond de guide) */
+function guideArt(hue){
+  return `<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="225" fill="${hue}"/>
+    <circle cx="330" cy="45" r="70" fill="#fff" opacity=".08"/>
+    <circle cx="60" cy="200" r="90" fill="#000" opacity=".08"/>
+    <g transform="translate(150 60)" fill="#fff" opacity=".9">
+      <rect x="0" y="40" width="34" height="60" rx="6"/><rect x="44" y="40" width="34" height="60" rx="6"/><rect x="88" y="40" width="34" height="60" rx="6"/>
+      <rect x="2" y="34" width="30" height="8" rx="3" opacity=".7"/><rect x="46" y="34" width="30" height="8" rx="3" opacity=".7"/><rect x="90" y="34" width="30" height="8" rx="3" opacity=".7"/>
+      <circle cx="17" cy="18" r="8"/><rect x="58" y="12" width="6" height="16" rx="3"/><path d="M100 10 h18 v6 h-18Z"/>
+    </g>
+  </svg>`;
+}
+/* Produits recyclés : rendu stylisé selon "kind" */
+function productArt(kind,hue){
+  const g=`<defs><linearGradient id="pg${hue.replace('#','')}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${hue}"/><stop offset="1" stop-color="${shade(hue,-22)}"/></linearGradient></defs>`;
+  const bg=`<rect width="200" height="150" fill="url(#pg${hue.replace('#','')})"/><circle cx="165" cy="28" r="40" fill="#fff" opacity=".1"/>`;
+  const S={
+    chair:'<g fill="#fff" opacity=".95"><path d="M78 55h44v10H78zM80 65h6v40h-6zM114 65h6v40h-6z"/><path d="M78 50h6v18h-6zM116 50h6v18h-6z"/></g>',
+    shelf:'<g fill="#fff" opacity=".95"><rect x="68" y="40" width="64" height="8" rx="2"/><rect x="68" y="72" width="64" height="8" rx="2"/><rect x="68" y="104" width="64" height="8" rx="2"/><rect x="68" y="40" width="8" height="72"/><rect x="124" y="40" width="8" height="72"/></g>',
+    lamp:'<g fill="#fff" opacity=".95"><path d="M100 40l16 26H84Z"/><rect x="97" y="66" width="6" height="34"/><rect x="82" y="100" width="36" height="7" rx="3"/><circle cx="100" cy="80" r="4" opacity=".6"/></g>',
+    bag:'<g fill="#fff" opacity=".95"><path d="M76 60h48l-5 46H81Z"/><path d="M88 60c0-9 5-14 12-14s12 5 12 14" fill="none" stroke="#fff" stroke-width="4"/></g>',
+    book:'<g fill="#fff" opacity=".95"><rect x="74" y="46" width="52" height="60" rx="4"/><rect x="82" y="56" width="30" height="4" rx="2" opacity=".6"/><rect x="82" y="66" width="36" height="4" rx="2" opacity=".6"/><rect x="82" y="76" width="24" height="4" rx="2" opacity=".6"/></g>',
+    pot:'<g fill="#fff" opacity=".95"><path d="M80 66h40l-5 40H85Z"/><rect x="78" y="60" width="44" height="8" rx="3"/><path d="M100 60c-3-10 3-16 10-16" fill="none" stroke="#fff" stroke-width="4"/></g>',
+    table:'<g fill="#fff" opacity=".95"><rect x="66" y="60" width="68" height="9" rx="3"/><rect x="72" y="69" width="6" height="34"/><rect x="122" y="69" width="6" height="34"/></g>',
+    speaker:'<g fill="#fff" opacity=".95"><rect x="80" y="42" width="40" height="66" rx="8"/><circle cx="100" cy="60" r="9" opacity=".7"/><circle cx="100" cy="86" r="13" fill="none" stroke="#fff" stroke-width="4"/></g>'
+  };
+  return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">${g}${bg}${S[kind]||S.book}</svg>`;
+}
+/* Vignette déchet (matière) */
+function wasteArt(cat,hue){
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="${hue}"/><circle cx="80" cy="20" r="26" fill="#fff" opacity=".12"/>
+    <g transform="translate(28 28) scale(1.9)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${CATICON[cat]||CATICON.plastic}</g>
+  </svg>`;
+}
+/* Avatar : dégradé + initiales */
+function avatarArt(name,hue){
+  const init=(name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="av${hue.replace('#','')}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${hue}"/><stop offset="1" stop-color="${shade(hue,-28)}"/></linearGradient></defs>
+    <rect width="100" height="100" fill="url(#av${hue.replace('#','')})"/>
+    <text x="50" y="50" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#fff">${esc(init)}</text>
+  </svg>`;
+}
+/* Assombrit/éclaircit une couleur hex */
+function shade(hex,p){
+  const n=parseInt(hex.slice(1),16); let r=(n>>16)+p,g=(n>>8&255)+p,b=(n&255)+p;
+  r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+  return '#'+(0x1000000+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function gateArt(){
+  return `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="90" fill="var(--brand-soft)"/>
+    <circle cx="100" cy="82" r="30" fill="var(--brand)"/><circle cx="100" cy="76" r="12" fill="#fff"/>
+    <path d="M72 128a28 28 0 0 1 56 0Z" fill="#fff"/>
+    <path d="M55 60l8 8M145 60l-8 8M40 110h10M150 110h10" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(128 40)" fill="none" stroke="var(--ocean)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 8 A8 8 0 0 1 14 3"/><path d="M14 0l2 4-4 1"/></g>
+  </svg>`;
+}
+
+/* ============================================================
+   DONNÉES MOCK
+   ============================================================ */
+const CATS = [
+  {id:'plastic', name:'Plastique', hue:'#2C8CA0', n:'62 annonces', desc:"Bouteilles, flacons, films et emballages plastiques.",
+   accept:['Bouteilles et flacons vidés','Bidons et bouchons','Films et sacs souples (selon consigne locale)'],
+   refuse:['Plastiques souillés de graisse','Jouets et objets composites','Polystyrène expansé'],
+   tips:['Inutile de laver : il suffit de bien vider.','Ne pas imbriquer les emballages entre eux.','Compacter les bouteilles dans la longueur.'],
+   impact:{kg:'1,9 kg', txt:"économisés en pétrole brut par kg de PET recyclé."}},
+  {id:'paper', name:'Papier / Carton', hue:'#B87A3D', n:'48 annonces', desc:"Journaux, cartons, magazines et papiers de bureau.",
+   accept:['Cartons pliés et propres','Journaux, magazines, prospectus','Enveloppes et papiers imprimés'],
+   refuse:['Papiers gras ou souillés','Mouchoirs et essuie-tout','Papiers plastifiés / photos'],
+   tips:['Pliez les cartons pour gagner 60% de volume.','Retirez le film plastique des magazines.','Gardez le papier au sec.'],
+   impact:{kg:'2,5 arbres', txt:"préservés par tonne de papier recyclé."}},
+  {id:'glass', name:'Verre', hue:'#3E8E6E', n:'37 annonces', desc:"Bouteilles, bocaux et pots en verre.",
+   accept:['Bouteilles, bocaux, pots','Flacons en verre'],
+   refuse:['Vaisselle et faïence','Ampoules et miroirs','Vitres et verre pare-brise'],
+   tips:['Le verre se recycle à 100% et à l’infini.','Inutile de retirer les étiquettes.','Videz, ne lavez pas.'],
+   impact:{kg:'∞', txt:"cycles : le verre se recycle indéfiniment sans perte."}},
+  {id:'metal', name:'Métal', hue:'#6C7A89', n:'29 annonces', desc:"Canettes, conserves, aluminium et acier.",
+   accept:['Canettes et boîtes de conserve','Barquettes et papier aluminium','Bombes aérosols vides'],
+   refuse:['Piles et batteries','Objets composites (électroménager)','Métaux souillés de peinture'],
+   tips:['Le métal se recycle sans fin de vie.','Regroupez l’aluminium en boule.','Rincez rapidement les conserves.'],
+   impact:{kg:'95 %', txt:"d’énergie économisée en recyclant l’aluminium plutôt que de l’extraire."}},
+  {id:'organic', name:'Organique', hue:'#5C9A3C', n:'54 annonces', desc:"Épluchures, restes alimentaires et déchets verts.",
+   accept:['Épluchures et restes de repas','Marc de café, sachets de thé','Feuilles, tontes, petites branches'],
+   refuse:['Viande et poisson (en bac collectif)','Litières animales','Plastiques dits « biodégradables »'],
+   tips:['Alternez matières vertes et brunes.','Broyez les grosses matières.','Aérez régulièrement le composteur.'],
+   impact:{kg:'30 %', txt:"de nos poubelles sont compostables et évitent l’incinération."}},
+  {id:'ewaste', name:'Électronique', hue:'#7B5EA8', n:'21 annonces', desc:"Appareils, câbles, écrans et composants (DEEE).",
+   accept:['Petits appareils électriques','Câbles, chargeurs, batteries','Téléphones et ordinateurs'],
+   refuse:['Déchets non électriques','Appareils cassés dégoulinants','Ampoules classiques (filière dédiée)'],
+   tips:['Rapportez 1 pour 1 en magasin.','Effacez vos données avant dépôt.','Ne jetez jamais en poubelle classique.'],
+   impact:{kg:'70 %', txt:"des métaux d’un smartphone sont récupérables et réutilisables."}},
+  {id:'textile', name:'Textile', hue:'#C46B8A', n:'33 annonces', desc:"Vêtements, linge, chaussures et chutes de tissu.",
+   accept:['Vêtements propres et secs','Linge de maison','Chaussures attachées par paire'],
+   refuse:['Textiles humides ou moisis','Chutes souillées de solvant'],
+   tips:['Même usés, les textiles se valorisent.','Nouez les sacs pour garder au sec.','Attachez les chaussures ensemble.'],
+   impact:{kg:'11 kg', txt:"de CO₂ évités en réutilisant 1 kg de textile plutôt que d’en produire."}}
+];
+const catById = id => CATS.find(c=>c.id===id) || CATS[0];
+
+const USERS = [
+  {id:'u1', name:'Camille Meunier', handle:'@atelier-vert', hue:'#2E7D5B', loc:'Lyon', rating:4.9, sales:38,
+   bio:"Ébéniste passionnée. Je transforme le plastique océanique et le bois de rebut en mobilier durable."},
+  {id:'u2', name:'Yann Delcourt', handle:'@recyclerie-o', hue:'#1E7A8C', loc:'Nantes', rating:4.8, sales:52,
+   bio:"Recyclerie associative. Verre, métal et cartons pour une économie circulaire locale."},
+  {id:'u3', name:'Amina Sow', handle:'@fil-neuf', hue:'#C46B8A', loc:'Paris', rating:5.0, sales:27,
+   bio:"Upcycling textile. Chaque chute devient un accessoire unique et traçable."},
+  {id:'u4', name:'Léo Fabre', handle:'@terra-lab', hue:'#B87A3D', loc:'Bordeaux', rating:4.7, sales:19,
+   bio:"Fab-lab solidaire. On répare et on ré-invente les DEEE et l’aluminium."}
+];
+const userById = id => USERS.find(u=>u.id===id) || USERS[0];
+
+/* Produits recyclés (marketplace) */
+const PRODUCTS = [
+  {id:'p1', name:'Chaise Lagon', kind:'chair', hue:'#1E7A8C', price:89, sellerId:'u1', cat:'plastic',
+   materials:['Plastique océanique','Acier recyclé'], co2:12, feat:true,
+   desc:"Assise moulée à partir de 4,2 kg de filets de pêche récupérés en Atlantique. Structure en acier de réemploi, finition mate."},
+  {id:'p2', name:'Étagère Forêt', kind:'shelf', hue:'#4B6B3A', price:145, sellerId:'u1', cat:'paper', // bois/carton pressé
+   materials:['Bois de palette','Panneau fibres recyclées'], co2:23, feat:true,
+   desc:"Modulable, montée sans colle. Bois de palettes normées poncé main et huile végétale."},
+  {id:'p3', name:'Lampe Halo', kind:'lamp', hue:'#3E8E6E', price:54, sellerId:'u2', cat:'glass',
+   materials:['Verre fondu recyclé','Laiton récupéré'], co2:7, feat:true,
+   desc:"Abat-jour soufflé dans du verre 100% recyclé. Douille laiton d’origine restaurée, LED basse conso."},
+  {id:'p4', name:'Sac Nomade', kind:'bag', hue:'#C46B8A', price:38, sellerId:'u3', cat:'textile',
+   materials:['Bâche publicitaire','Coton chuté'], co2:5, feat:false,
+   desc:"Cabas étanche cousu à partir de bâches événementielles. Pièce unique, doublure coton recyclé."},
+  {id:'p5', name:'Carnet Renaissance', kind:'book', hue:'#B87A3D', price:12, sellerId:'u2', cat:'paper',
+   materials:['Papier 100% recyclé','Reliure lin'], co2:2, feat:false,
+   desc:"120 pages en papier post-consommation non blanchi. Couverture cartonnée de réemploi."},
+  {id:'p6', name:'Pot Terra', kind:'pot', hue:'#6C7A89', price:22, sellerId:'u4', cat:'metal',
+   materials:['Aluminium refondu'], co2:6, feat:false,
+   desc:"Cache-pot filé dans de l’aluminium de canettes refondu. Léger, inaltérable, patine naturelle."},
+  {id:'p7', name:'Table Basse Onde', kind:'table', hue:'#2C6E8F', price:210, sellerId:'u1', cat:'plastic',
+   materials:['HDPE recyclé pressé','Piètement acier'], co2:31, feat:true,
+   desc:"Plateau terrazzo de plastique HDPE compressé, motif unique. Piètement acier de réemploi thermolaqué."},
+  {id:'p8', name:'Enceinte Boisée', kind:'speaker', hue:'#7B5EA8', price:79, sellerId:'u4', cat:'ewaste',
+   materials:['Composants DEEE reconditionnés','Coque bois recyclé'], co2:9, feat:false,
+   desc:"Enceinte Bluetooth assemblée à partir de haut-parleurs récupérés et testés. Coque bois de rebut."}
+];
+
+/* Plateforme de déchets (petites annonces matières) */
+const WASTE = [
+  {id:'w1', title:'Palettes bois EUR — lot de 15', cat:'paper', hue:'#B87A3D', qty:'15 unités', loc:'Lyon (69)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u1', desc:"Palettes normées en bon état, idéales pour meubles ou jardinières. À retirer sur place, quai accessible."},
+  {id:'w2', title:'Bouteilles & bocaux en verre', cat:'glass', hue:'#3E8E6E', qty:'≈ 40 kg', loc:'Nantes (44)',
+   price:8, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Verre trié par couleur, propre. Parfait pour fusing ou refonte artisanale."},
+  {id:'w3', title:'Chutes de coton & lin', cat:'textile', hue:'#C46B8A', qty:'12 kg', loc:'Paris (75)',
+   price:15, delivery:'livraison', status:'dispo', sellerId:'u3', desc:"Chutes propres d’atelier de confection, tons neutres. Idéal patchwork, rembourrage, upcycling."},
+  {id:'w4', title:'Cartons ondulés à plat', cat:'paper', hue:'#A9762F', qty:'25 kg', loc:'Bordeaux (33)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u4', desc:"Cartons secs et pliés, sans adhésif. Gratuit pour déménagement, paillage ou compost brun."},
+  {id:'w5', title:'Bidons plastique HDPE', cat:'plastic', hue:'#2C8CA0', qty:'30 kg', loc:'Marseille (13)',
+   price:20, delivery:'les deux', status:'dispo', sellerId:'u2', desc:"Bidons alimentaires 5L rincés. Matière première broyable pour extrusion ou impression 3D."},
+  {id:'w6', title:'Composants électroniques', cat:'ewaste', hue:'#7B5EA8', qty:'5 kg', loc:'Lille (59)',
+   price:45, delivery:'livraison', status:'vendu', sellerId:'u4', desc:"Cartes, condensateurs et connecteurs récupérés. Pour récupération de composants ou art."},
+  {id:'w7', title:'Canettes aluminium compactées', cat:'metal', hue:'#6C7A89', qty:'18 kg', loc:'Lyon (69)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u1', desc:"Canettes propres et compactées en balles. Aluminium prêt à refondre."},
+  {id:'w8', title:'Marc de café — collecte hebdo', cat:'organic', hue:'#5C9A3C', qty:'8 kg / sem.', loc:'Nantes (44)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Marc de café frais de torréfacteur. Excellent engrais / substrat pour pleurotes."}
+];
+
+const FAQ = [
+  {q:"Faut-il laver les emballages avant de les trier ?", a:"Non. Il suffit de bien les vider. Un rinçage n’est pas nécessaire et gaspille de l’eau : les centres de tri lavent la matière lors du recyclage."},
+  {q:"En cas de doute, où va mon déchet ?", a:"Dans la poubelle ordinaire (grise). Un « erreur de tri » dans le bac jaune peut contaminer tout un lot et l’envoyer à l’incinération. Dans le doute, ne surtriez pas."},
+  {q:"Les bouchons se recyclent-ils avec la bouteille ?", a:"Oui pour le plastique : laissez le bouchon vissé. Pour le verre, retirez le bouchon (métal/plastique) qui part dans le bac jaune."},
+  {q:"Que faire des piles et ampoules ?", a:"Elles ne vont jamais dans le bac jaune. Déposez-les dans les bornes dédiées en magasin (filières DEEE et piles)."},
+  {q:"Le tri sert-il vraiment à quelque chose ?", a:"Oui : recycler 1 tonne de plastique évite environ 2 tonnes de CO₂. Le tri alimente aussi une filière locale d’emplois et de matières premières."}
+];
+
+const HOME_STATS = [
+  {v:'1 240', l:'kg valorisés', c:'brand'},
+  {v:'3,8 t', l:'CO₂ évité', c:'ocean'},
+  {v:'620', l:'membres', c:'clay'}
+];
+
+/* ============================================================
+   ÉTAT APPLICATIF
+   ============================================================ */
+const state = {
+  tab:'home',
+  history:[],            // pile de navigation {view,params}
+  view:{name:'home', params:{}},
+  user: store.get('user', null),        // null = invité
+  cart: store.get('cart', []),          // [{id,qty}]
+  favs: new Set(store.get('favs', [])), // ids produits
+  threads: store.get('threads', {}),    // {sellerId:[{from,text,ts}]}
+  waste: store.get('waste', WASTE.slice()), // annonces (mock + publiées)
+  purchases: store.get('purchases', []),// ids achetés
+  marketTab:'products',
+  profTab:'annonces',
+  authTab:'login',
+  settings: store.get('settings', {theme:'auto', lang:'fr', notif:true, geoloc:false}),
+  lang:'fr'
+};
+state.lang = state.settings.lang;
+
+/* ---------- i18n (chrome de l'app) ---------- */
+const DICT = {
+  fr:{home:'Accueil', tri:'Tri', market:'Vente & achat', profile:'Profil',
+    featured:'Produits en vedette', recent:'Annonces récentes', seeall:'Tout voir',
+    products:'Produits recyclés', wastes:'Déchets', addcart:'Ajouter au panier',
+    contact:'Contacter', publish:'Publier une annonce', login:'Se connecter',
+    signup:"S'inscrire", guest:'Continuer en invité', cart:'Panier', order:'Commander',
+    settings:'Paramètres', logout:'Se déconnecter', myads:'Mes annonces',
+    mybuys:'Mes achats', mysales:'Mes ventes', filterAll:'Tous'},
+  en:{home:'Home', tri:'Sorting', market:'Buy & sell', profile:'Profile',
+    featured:'Featured products', recent:'Recent listings', seeall:'See all',
+    products:'Recycled goods', wastes:'Materials', addcart:'Add to cart',
+    contact:'Message', publish:'Post a listing', login:'Log in',
+    signup:'Sign up', guest:'Continue as guest', cart:'Cart', order:'Checkout',
+    settings:'Settings', logout:'Log out', myads:'My listings',
+    mybuys:'My purchases', mysales:'My sales', filterAll:'All'}
+};
+const t = k => (DICT[state.lang]||DICT.fr)[k] || k;
+
+/* ---------- Sauvegardes ---------- */
+const save = {
+  user(){ store.set('user', state.user); },
+  cart(){ store.set('cart', state.cart); },
+  favs(){ store.set('favs', [...state.favs]); },
+  threads(){ store.set('threads', state.threads); },
+  waste(){ store.set('waste', state.waste); },
+  purchases(){ store.set('purchases', state.purchases); },
+  settings(){ store.set('settings', state.settings); }
+};
+
+/* ---------- Thème ---------- */
+function applyTheme(){
+  const th=state.settings.theme;
+  if(th==='auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', th);
+}
+applyTheme();
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function toast(msg, ok=true){
+  const wrap=el('toasts');
+  const t=document.createElement('div'); t.className='toast';
+  t.innerHTML=(ok?svg(I.check,17):'')+`<span>${esc(msg)}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s, transform .3s'; t.style.opacity='0'; t.style.transform='translateY(10px)';
+    setTimeout(()=>t.remove(),320); }, 2100);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const ROOT_VIEWS={home:'home', tri:'tri', market:'market', profile:'profile'};
+function go(name, params={}, push=true){
+  if(push && state.view) state.history.push(state.view);
+  state.view={name, params};
+  render();
+  el('screen').scrollTop=0;
+}
+function back(){
+  const prev=state.history.pop();
+  if(prev){ state.view=prev; render(); el('screen').scrollTop=0; }
+  else go(ROOT_VIEWS[state.tab]||'home',{},false);
+}
+function setTab(tab){
+  state.tab=tab; state.history=[];
+  const map={home:'home', tri:'tri', market:'market', profile:state.user?'profile':'auth'};
+  go(map[tab], {}, false);
+}
+
+/* Redirection si action réservée aux membres */
+function requireAuth(msg, fn){
+  if(state.user){ fn(); }
+  else { toast(msg||'Connectez-vous pour continuer', false); state.tab='profile'; go('auth',{},true); }
+}
+
+/* ============================================================
+   COMPOSANTS TRANSVERSES
+   ============================================================ */
+function header({title, sub, back:bk, actions=''} ){
+  const brand = bk
+    ? `<button class="hdr__back" data-act="back" aria-label="Retour">${ico('back',20)}</button>
+       <div class="hdr__brand"><div class="hdr__title">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div></div>`
+    : `<div class="hdr__logo">${logoSvg()}</div>
+       <div class="hdr__brand"><div class="hdr__title">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
+  return `<header class="hdr">${brand}${actions}</header>`;
+}
+function logoSvg(){
+  return `<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="40" height="40" rx="11" fill="var(--brand)"/>
+    <path d="M11 27c-1-7 4-13 12-13-.2 6.5-4 11.5-9 12" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M22 15.5c1.5-2 4-3 6.5-3-1 3-3 5-5.5 5.5" stroke="#EAF4EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="14.5" cy="24.5" r="1.6" fill="#fff"/>
+  </svg>`;
+}
+function cartBtn(){
+  const n=state.cart.reduce((s,i)=>s+i.qty,0);
+  return `<button class="icon-btn" data-act="cart" aria-label="Panier">${ico('cart',21)}${n?`<span class="badge-count">${n}</span>`:''}</button>`;
+}
+function navBar(){
+  const items=[['home','home',t('home')],['tri','sort',t('tri')],['market','market',t('market')],['profile','user',t('profile')]];
+  return items.map(([tab,icon,label])=>`
+    <button class="nav__item ${state.tab===tab?'is-active':''}" data-tab="${tab}" aria-current="${state.tab===tab?'page':'false'}">
+      ${ico(icon)}<span>${esc(label)}</span><span class="nav__dot"></span>
+    </button>`).join('');
+}
+
+/* Carte produit (marketplace) */
+function productCard(p, wide){
+  const s=userById(p.sellerId);
+  const fav=state.favs.has(p.id);
+  return `<article class="pcard card" data-act="product" data-id="${p.id}" style="${wide?'':'width:210px'}">
+    <div class="pcard__media">${productArt(p.kind,p.hue)}
+      <button class="pcard__fav ${fav?'is-on':''}" data-act="fav" data-id="${p.id}" aria-label="Favori">${svg(I.heart,17)}</button>
+      <div class="pcard__badges"><span class="badge badge--co2">${svg(I.co2,13)}−${p.co2} kg</span></div>
+    </div>
+    <div class="pcard__body">
+      <div class="pcard__name">${esc(p.name)}</div>
+      <div class="pcard__meta">${svg(I.leaf,13)} ${esc(p.materials[0])}</div>
+      <div class="pcard__foot">
+        <span class="price pcard__price">${eur(p.price)}</span>
+        <span class="pcard__meta">${svg(I.star,12)} ${s.rating.toFixed(1)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+/* Carte annonce déchet */
+function wasteCard(w){
+  const c=catById(w.cat), s=userById(w.sellerId), sold=w.status==='vendu';
+  const del = w.delivery==='retrait'?[I.box,'Retrait']: w.delivery==='livraison'?[I.truck,'Livraison']:[I.truck,'Retrait / Livr.'];
+  return `<article class="wcard card" data-act="waste" data-id="${w.id}" style="${sold?'opacity:.62':''}">
+    <div class="wcard__media">${wasteArt(w.cat,w.hue)}</div>
+    <div class="wcard__body">
+      <div class="between"><div class="wcard__title">${esc(w.title)}</div></div>
+      <div class="wcard__tags">
+        <span class="tag">${svg(CATICON[w.cat],12)} ${esc(c.name)}</span>
+        <span class="tag">${svg(I.pin,12)} ${esc(w.loc)}</span>
+        <span class="tag">${svg(del[0],12)} ${esc(del[1])}</span>
+      </div>
+      <div class="between" style="margin-top:2px">
+        ${sold?'<span class="badge badge--sold">Vendu</span>':`<span class="price" style="color:var(--brand);font-size:15px">${eur(w.price)}</span>`}
+        <span class="wcard__title" style="font-size:12px;color:var(--ink-3);font-weight:600">${esc(w.qty)}</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ============================================================
+   VUES
+   ============================================================ */
+function viewHome(){
+  const feat=PRODUCTS.filter(p=>p.feat);
+  const recent=state.waste.filter(w=>w.status==='dispo').slice(0,4);
+  return `
+  ${header({title:'GreenMak', sub:'Économie circulaire', actions:cartBtn()})}
+  <section class="view">
+    <div class="hero">
+      <div class="hero__art">${bannerArt()}</div>
+      <div class="hero__body">
+        <span class="eyebrow" style="color:#EAF4EC">Recyclage · Énergie renouvelable</span>
+        <h1>Vos déchets deviennent des ressources.</h1>
+        <p>GreenMak relie ceux qui trient et ceux qui créent : matières recyclables et objets fabriqués à partir de déchets, alimentés par une communauté locale et durable.</p>
+        <button class="btn" data-tab="market">${svg(I.market,18)} Explorer la marketplace</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      ${HOME_STATS.map(s=>`<div class="stat ${s.c}"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></div>`).join('')}
+    </div>
+
+    ${!state.user?`<div class="install" data-tab="tri" role="button">
+      <div>${svg(I.spark,22)}</div>
+      <div><b>Nouveau ici ?</b><br><span>Découvrez comment bien trier vos déchets.</span></div>
+      <button data-tab="tri">Guides</button></div>`:''}
+
+    <div class="between wrap" style="padding-bottom:6px">
+      <div><h2 class="sec-title">${t('featured')}</h2><p class="sec-sub">Fabriqués à partir de déchets valorisés</p></div>
+      <button class="link-more" data-tab="market">${t('seeall')} ${svg(I.chevR,14)}</button>
+    </div>
+    <div class="scroller">${feat.map(p=>productCard(p)).join('')}</div>
+
+    <div class="between wrap" style="padding-bottom:6px;padding-top:10px">
+      <div><h2 class="sec-title">${t('recent')}</h2><p class="sec-sub">Matières disponibles près de chez vous</p></div>
+      <button class="link-more" data-act="marketWaste">${t('seeall')} ${svg(I.chevR,14)}</button>
+    </div>
+    <div class="wlist" style="padding-top:0">${recent.map(w=>wasteCard(w)).join('')}</div>
+
+    <div class="wrap"><div class="impact">
+      <div>${svg(I.bolt,30)}</div>
+      <div><b>100% énergie renouvelable</b><div class="lbl">Nos ateliers partenaires fonctionnent au solaire et à l’éolien. Chaque achat réduit l’extraction de matières vierges.</div></div>
+    </div></div>
+  </section>`;
+}
+
+function viewTri(){
+  return `
+  ${header({title:'Explication des tris', sub:'Guide du tri', actions:cartBtn()})}
+  <section class="view">
+    <div class="guide-hero"><div class="guide-hero__art">${guideArt('#2E7D5B')}</div></div>
+    <div class="wrap" style="padding-bottom:4px">
+      <h2 class="sec-title">Trier, c’est déjà recycler</h2>
+      <p class="sec-sub">Choisissez une matière pour découvrir les bons gestes, les erreurs à éviter et l’impact environnemental.</p>
+    </div>
+    <div class="cat-grid">
+      ${CATS.map(c=>`
+        <button class="cat" data-act="triDetail" data-id="${c.id}" style="background:linear-gradient(135deg,${c.hue},${shade(c.hue,-26)})">
+          <div class="cat__blob"></div>
+          <div class="cat__icon">${svg(CATICON[c.id],34)}</div>
+          <div><div class="cat__name">${esc(c.name)}</div><div class="cat__n">${esc(c.n)}</div></div>
+        </button>`).join('')}
+    </div>
+
+    <div class="wrap"><h2 class="sec-title">Astuces & questions fréquentes</h2></div>
+    <div class="wrap stack" style="padding-top:0">
+      ${FAQ.map(f=>`<details class="acc"><summary>${esc(f.q)}<span class="plus">${svg(I.plus,18)}</span></summary><p>${esc(f.a)}</p></details>`).join('')}
+    </div>
+  </section>`;
+}
+
+function viewTriDetail(id){
+  const c=catById(id);
+  return `
+  ${header({title:c.name, sub:'Guide de tri', back:true})}
+  <section class="view">
+    <div class="guide-hero"><div class="guide-hero__art">${guideArt(c.hue)}</div></div>
+    <div class="wrap stack">
+      <p class="sec-sub" style="font-size:14px;color:var(--ink-2)">${esc(c.desc)}</p>
+
+      <div class="impact">
+        <div>${svg(I.co2,30)}</div>
+        <div><b>${esc(c.impact.kg)}</b><div class="lbl">${esc(c.impact.txt)}</div></div>
+      </div>
+
+      <h3 class="sec-title">✅ Ce qui se trie</h3>
+      <div class="list-check">
+        ${c.accept.map(x=>`<div class="lc lc--ok"><span class="lc__i">${svg(I.check,14)}</span><span>${esc(x)}</span></div>`).join('')}
+      </div>
+
+      <h3 class="sec-title">🚫 À éviter dans ce bac</h3>
+      <div class="list-check">
+        ${c.refuse.map(x=>`<div class="lc lc--no"><span class="lc__i">${svg(I.x,13)}</span><span>${esc(x)}</span></div>`).join('')}
+      </div>
+
+      <h3 class="sec-title">💡 Bonnes pratiques</h3>
+      <div class="list-check">
+        ${c.tips.map(x=>`<div class="lc lc--tip"><span class="lc__i">${svg(I.leaf,13)}</span><span>${esc(x)}</span></div>`).join('')}
+      </div>
+
+      <button class="btn btn--block btn--ocean" data-act="marketWasteCat" data-id="${c.id}">
+        ${svg(I.market,18)} Voir les annonces « ${esc(c.name)} »
+      </button>
+    </div>
+  </section>`;
+}
+
+/* Marketplace : produits recyclés OU déchets, avec filtre catégorie */
+let marketFilter='all';
+function viewMarket(){
+  const isProd = state.marketTab==='products';
+  const cats = isProd
+    ? [['all',t('filterAll')]].concat([...new Set(PRODUCTS.map(p=>p.cat))].map(id=>[id,catById(id).name]))
+    : [['all',t('filterAll')]].concat(CATS.map(c=>[c.id,c.name]));
+  let items;
+  if(isProd){
+    items = PRODUCTS.filter(p=>marketFilter==='all'||p.cat===marketFilter);
+  }else{
+    items = state.waste.filter(w=>marketFilter==='all'||w.cat===marketFilter);
+  }
+  const list = isProd
+    ? `<div class="grid2">${items.map(p=>productCard(p,true)).join('')}</div>`
+    : `<div class="wlist">${items.map(w=>wasteCard(w)).join('')}</div>`;
+  return `
+  ${header({title:t('market'), sub:'Marketplace', actions:cartBtn()})}
+  <section class="view">
+    <div class="segment">
+      <button class="${isProd?'is-on':''}" data-act="mtab" data-id="products">${t('products')}</button>
+      <button class="${!isProd?'is-on':''}" data-act="mtab" data-id="wastes">${t('wastes')}</button>
+    </div>
+    <div class="chips-row" style="margin-top:12px">
+      ${cats.map(([id,name])=>`<button class="chip ${marketFilter===id?'is-on':''}" data-act="filter" data-id="${id}">${esc(name)}</button>`).join('')}
+    </div>
+    <div class="between wrap" style="padding-top:2px;padding-bottom:0">
+      <span class="muted" style="font-size:12.5px">${items.length} résultat${items.length>1?'s':''}</span>
+      <button class="chip" data-act="tryPublish">${svg(I.plus,15)} ${t('publish')}</button>
+    </div>
+    ${items.length? list : emptyState('Aucune annonce dans cette catégorie', 'Essayez un autre filtre ou publiez la vôtre.')}
+    <div style="height:8px"></div>
+  </section>`;
+}
+
+function viewProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return viewMarket();
+  const s=userById(p.sellerId); const fav=state.favs.has(p.id);
+  return `
+  ${header({title:'Produit', back:true, actions:cartBtn()})}
+  <section class="view">
+    <div class="detail-media">${productArt(p.kind,p.hue)}</div>
+    <div class="wrap stack">
+      <div class="between">
+        <div><span class="badge badge--eco">${svg(I.leaf,13)} Recyclé</span></div>
+        <button class="icon-btn ${fav?'':''}" data-act="fav" data-id="${p.id}" style="${fav?'color:var(--clay)':''}" aria-label="Favori">${svg(I.heart,20)}</button>
+      </div>
+      <h1 class="prof-name" style="text-align:left;font-size:22px">${esc(p.name)}</h1>
+      <div class="row"><span class="price" style="font-size:22px;color:var(--brand)">${eur(p.price)}</span>
+        <span class="badge badge--co2" style="margin-left:auto">${svg(I.co2,13)} −${p.co2} kg CO₂ évités</span></div>
+      <p style="font-size:14px;line-height:1.55;color:var(--ink-2);margin:0">${esc(p.desc)}</p>
+
+      <div><span class="eyebrow">Matières valorisées</span><div style="margin-top:8px">
+        ${p.materials.map(m=>`<span class="mtag">♻ ${esc(m)}</span>`).join('')}</div></div>
+
+      <div class="chips-info">
+        <div class="info-tile"><span>Catégorie source</span><b>${esc(catById(p.cat).name)}</b></div>
+        <div class="info-tile"><span>Empreinte évitée</span><b>${p.co2} kg CO₂</b></div>
+      </div>
+
+      <span class="eyebrow">Vendeur</span>
+      <div class="seller" data-act="thread" data-id="${s.id}">
+        <div class="avatar">${avatarArt(s.name,s.hue)}</div>
+        <div style="flex:1"><b style="font-size:14.5px">${esc(s.name)}</b><div class="muted" style="font-size:12.5px">${esc(s.handle)} · ${svg(I.star,11)} ${s.rating.toFixed(1)} · ${esc(s.loc)}</div></div>
+        ${svg(I.chevR,18)}
+      </div>
+    </div>
+    <div class="actionbar">
+      <button class="btn btn--ghost" data-act="contactSeller" data-id="${s.id}">${svg(I.chat,18)} ${t('contact')}</button>
+      <button class="btn" style="flex:1" data-act="add" data-id="${p.id}">${svg(I.cart,18)} ${t('addcart')}</button>
+    </div>
+  </section>`;
+}
+
+function viewWasteDetail(id){
+  const w=state.waste.find(x=>x.id===id); if(!w) return viewMarket();
+  const c=catById(w.cat), s=userById(w.sellerId), sold=w.status==='vendu';
+  const del = w.delivery==='retrait'?'Retrait sur place': w.delivery==='livraison'?'Livraison possible':'Retrait ou livraison';
+  return `
+  ${header({title:'Annonce déchet', back:true})}
+  <section class="view">
+    <div class="detail-media" style="aspect-ratio:16/10">${wasteArt(w.cat,w.hue)}</div>
+    <div class="wrap stack">
+      <div class="between">
+        ${sold?'<span class="badge badge--sold">Vendu</span>':'<span class="badge badge--dispo">'+svg(I.check,13)+' Disponible</span>'}
+        <span class="badge badge--clay">${svg(CATICON[w.cat],13)} ${esc(c.name)}</span>
+      </div>
+      <h1 class="prof-name" style="text-align:left;font-size:21px">${esc(w.title)}</h1>
+      <span class="price" style="font-size:24px;color:var(--brand)">${eur(w.price)}</span>
+      <p style="font-size:14px;line-height:1.55;color:var(--ink-2);margin:0">${esc(w.desc)}</p>
+      <div class="chips-info">
+        <div class="info-tile"><span>Quantité</span><b>${esc(w.qty)}</b></div>
+        <div class="info-tile"><span>Localisation</span><b>${esc(w.loc)}</b></div>
+        <div class="info-tile"><span>Remise</span><b>${esc(del)}</b></div>
+        <div class="info-tile"><span>Statut</span><b>${sold?'Vendu':'Disponible'}</b></div>
+      </div>
+      <span class="eyebrow">Proposé par</span>
+      <div class="seller" data-act="thread" data-id="${s.id}">
+        <div class="avatar">${avatarArt(s.name,s.hue)}</div>
+        <div style="flex:1"><b style="font-size:14.5px">${esc(s.name)}</b><div class="muted" style="font-size:12.5px">${esc(s.handle)} · ${esc(s.loc)}</div></div>
+        ${svg(I.chevR,18)}
+      </div>
+    </div>
+    <div class="actionbar">
+      <button class="btn btn--block ${sold?'btn--ghost':''}" data-act="contactSeller" data-id="${s.id}" ${sold?'disabled style="opacity:.6"':''}>
+        ${svg(I.chat,18)} ${sold?'Annonce clôturée':'Contacter '+esc(s.name.split(' ')[0])}
+      </button>
+    </div>
+  </section>`;
+}
+
+function viewCart(){
+  const items=state.cart.map(i=>({...i, p:PRODUCTS.find(p=>p.id===i.id)})).filter(i=>i.p);
+  const total=items.reduce((s,i)=>s+i.p.price*i.qty,0);
+  const co2=items.reduce((s,i)=>s+i.p.co2*i.qty,0);
+  if(!items.length) return `${header({title:t('cart'), back:true})}
+    ${emptyState('Votre panier est vide','Parcourez la marketplace et ajoutez des produits recyclés.','market','Explorer')}`;
+  return `
+  ${header({title:t('cart'), sub:items.length+' article'+(items.length>1?'s':''), back:true})}
+  <section class="view">
+    <div class="wlist">
+      ${items.map(i=>`<div class="card cart-item">
+        <div class="cart-item__media">${productArt(i.p.kind,i.p.hue)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="wcard__title">${esc(i.p.name)}</div>
+          <div class="price" style="color:var(--brand)">${eur(i.p.price)}</div>
+        </div>
+        <div class="qty">
+          <button data-act="qty" data-id="${i.id}" data-d="-1">−</button>
+          <b style="font-variant-numeric:tabular-nums">${i.qty}</b>
+          <button data-act="qty" data-id="${i.id}" data-d="1">+</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="summary">
+      <div class="between"><span class="muted">Sous-total</span><span class="price">${total.toLocaleString('fr-FR')} €</span></div>
+      <div class="between"><span class="muted">Livraison bas-carbone</span><span class="price" style="color:var(--brand)">Offerte</span></div>
+      <div class="between"><span class="badge badge--co2">${svg(I.co2,13)} −${co2} kg CO₂ évités</span></div>
+      <div class="divider"></div>
+      <div class="between"><span class="total">Total</span><span class="total price">${total.toLocaleString('fr-FR')} €</span></div>
+    </div>
+    <div class="wrap"><button class="btn btn--block" data-act="checkout">${svg(I.check,18)} ${t('order')}</button></div>
+  </section>`;
+}
+
+/* Messagerie : liste de conversations */
+function viewMessages(){
+  const ids=Object.keys(state.threads);
+  const body = ids.length ? `<div class="thread-list">${ids.map(id=>{
+      const s=userById(id), msgs=state.threads[id], last=msgs[msgs.length-1];
+      return `<button class="thread" data-act="thread" data-id="${id}" style="text-align:left;width:100%">
+        <div class="avatar">${avatarArt(s.name,s.hue)}</div>
+        <div class="thread__body"><div class="between"><span class="thread__name">${esc(s.name)}</span></div>
+          <div class="thread__last">${esc(last?last.text:'')}</div></div>
+        ${svg(I.chevR,16)}
+      </button>`;}).join('')}</div>`
+    : emptyState('Aucune conversation','Contactez un vendeur depuis une annonce pour démarrer un échange.');
+  return `${header({title:'Messagerie', sub:ids.length+' conversation'+(ids.length>1?'s':''), back:true})}<section class="view">${body}</section>`;
+}
+
+/* Fil de discussion */
+function viewThread(id){
+  const s=userById(id); const msgs=state.threads[id]||[];
+  return `
+  ${header({title:s.name, sub:s.handle, back:true})}
+  <section class="view" style="display:flex;flex-direction:column;min-height:100%">
+    <div class="chat" style="flex:1">
+      ${msgs.map(m=>`<div class="bubble bubble--${m.from==='me'?'me':'them'}">${esc(m.text)}<time>${esc(m.ts)}</time></div>`).join('')}
+    </div>
+    <form class="composer" data-act="sendForm" data-id="${id}">
+      <input name="msg" placeholder="Votre message…" autocomplete="off" aria-label="Message"/>
+      <button type="submit" aria-label="Envoyer">${svg(I.send,20)}</button>
+    </form>
+  </section>`;
+}
+
+/* Authentification (invité → connexion / inscription) */
+function viewAuth(){
+  const isLogin=state.authTab==='login';
+  return `
+  ${header({title:'Espace membre', sub:'Connexion'})}
+  <section class="view wrap stack">
+    <div class="gate" style="padding:14px 0 4px"><div class="gate__art">${gateArt()}</div>
+      <h2>${isLogin?'Bon retour parmi nous':'Rejoignez GreenMak'}</h2>
+      <p>${isLogin?'Connectez-vous pour publier, acheter et discuter.':'Créez un compte pour valoriser vos déchets et acheter responsable.'}</p></div>
+
+    <div class="auth-tabs">
+      <button class="${isLogin?'is-on':''}" data-act="authTab" data-id="login">${t('login')}</button>
+      <button class="${!isLogin?'is-on':''}" data-act="authTab" data-id="signup">${t('signup')}</button>
+    </div>
+
+    <form class="stack" data-act="authForm">
+      ${!isLogin?`<div class="field"><label>Nom complet</label><input name="name" placeholder="Alex Dubois" required/></div>`:''}
+      <div class="field"><label>Adresse e-mail</label><input name="email" type="email" placeholder="vous@exemple.fr" required/></div>
+      <div class="field"><label>Mot de passe</label><input name="pass" type="password" placeholder="••••••••" required/></div>
+      <button class="btn btn--block" type="submit">${isLogin?t('login'):t('signup')}</button>
+    </form>
+    <p class="muted" style="font-size:11.5px;text-align:center;line-height:1.5">
+      🔒 Démo : aucune donnée n’est envoyée. Votre session est simulée localement (localStorage).</p>
+    <button class="btn btn--ghost btn--block" data-tab="home">${svg(I.leaf,18)} ${t('guest')}</button>
+  </section>`;
+}
+
+/* Profil membre */
+function viewProfile(){
+  if(!state.user) return viewAuth();
+  const u=state.user;
+  const myAds=state.waste.filter(w=>w.sellerId==='me');
+  const myBuys=state.purchases.map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+  const tab=state.profTab;
+  let panel='';
+  if(tab==='annonces'){
+    panel = myAds.length ? `<div class="wlist">${myAds.map(w=>wasteCard(w)).join('')}</div>`
+      : emptyState('Aucune annonce publiée','Publiez votre première annonce de déchets recyclables.','publish','Publier');
+  }else if(tab==='achats'){
+    panel = myBuys.length ? `<div class="grid2">${myBuys.map(p=>productCard(p,true)).join('')}</div>`
+      : emptyState('Aucun achat','Vos produits recyclés achetés apparaîtront ici.','market','Explorer');
+  }else{
+    panel = viewSettingsPanel();
+  }
+  return `
+  ${header({title:t('profile'), actions:`<button class="icon-btn" data-act="messages" aria-label="Messages">${ico('chat',21)}</button>`})}
+  <section class="view">
+    <div class="prof-head">
+      <div class="prof-avatar">${avatarArt(u.name,u.hue||'#2E7D5B')}</div>
+      <div><div class="prof-name">${esc(u.name)}</div><div class="prof-handle">@${esc(u.handle||u.name.toLowerCase().replace(/\s+/g,'-'))}</div></div>
+      <p class="prof-bio">${esc(u.bio||'Membre GreenMak — je trie, je valorise, je consomme responsable. 🌱')}</p>
+      <span class="badge badge--eco">${svg(I.leaf,13)} Éco-citoyen niveau 2</span>
+    </div>
+    <div class="prof-stats">
+      <div><b>${myAds.length}</b><span>${t('myads')}</span></div>
+      <div><b>${myBuys.length}</b><span>${t('mybuys')}</span></div>
+      <div><b>${(u.co2||34)} kg</b><span>CO₂ évité</span></div>
+    </div>
+    <div class="tabs">
+      <button class="${tab==='annonces'?'is-on':''}" data-act="ptab" data-id="annonces">${t('myads')}</button>
+      <button class="${tab==='achats'?'is-on':''}" data-act="ptab" data-id="achats">${t('mybuys')}</button>
+      <button class="${tab==='settings'?'is-on':''}" data-act="ptab" data-id="settings">${t('settings')}</button>
+    </div>
+    ${panel}
+    <div style="height:12px"></div>
+  </section>`;
+}
+
+function viewSettingsPanel(){
+  const st=state.settings;
+  return `
+  <div class="set-group">
+    <div class="set-row"><div class="set-ic">${svg(I.moon,18)}</div>
+      <div class="set-txt"><b>Thème</b><span>Apparence de l’application</span></div>
+      <div class="seg-mini">
+        ${['auto','light','dark'].map(v=>`<button class="${st.theme===v?'is-on':''}" data-act="theme" data-id="${v}">${v==='auto'?'Auto':v==='light'?'Clair':'Sombre'}</button>`).join('')}
+      </div></div>
+    <div class="set-row"><div class="set-ic">${svg(I.globe,18)}</div>
+      <div class="set-txt"><b>Langue</b><span>Language</span></div>
+      <div class="seg-mini">
+        ${['fr','en'].map(v=>`<button class="${st.lang===v?'is-on':''}" data-act="lang" data-id="${v}">${v.toUpperCase()}</button>`).join('')}
+      </div></div>
+  </div>
+  <div class="set-group">
+    <div class="set-row"><div class="set-ic">${svg(I.bell,18)}</div>
+      <div class="set-txt"><b>Notifications</b><span>Alertes messages & annonces</span></div>
+      <button class="switch ${st.notif?'is-on':''}" data-act="toggle" data-id="notif" role="switch" aria-checked="${st.notif}" aria-label="Notifications"></button></div>
+    <div class="set-row"><div class="set-ic">${svg(I.pin,18)}</div>
+      <div class="set-txt"><b>Géolocalisation</b><span>Annonces autour de moi</span></div>
+      <button class="switch ${st.geoloc?'is-on':''}" data-act="toggle" data-id="geoloc" role="switch" aria-checked="${st.geoloc}" aria-label="Géolocalisation"></button></div>
+  </div>
+  <div class="wrap"><button class="btn btn--outline btn--block" data-act="logout" style="box-shadow:inset 0 0 0 1.5px var(--danger);color:var(--danger)">${svg(I.logout,18)} ${t('logout')}</button></div>`;
+}
+
+/* Publication d'une annonce de déchet */
+function viewPublish(){
+  return `
+  ${header({title:t('publish'), back:true})}
+  <section class="view wrap stack">
+    <p class="sec-sub">Donnez une seconde vie à vos matières : décrivez le déchet à céder ou à vendre.</p>
+    <form class="stack" data-act="publishForm">
+      <div class="field"><label>Titre de l’annonce</label><input name="title" placeholder="Ex. Palettes bois, lot de 10" required/></div>
+      <div class="field"><label>Type de déchet</label><select name="cat">${CATS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="row" style="gap:12px">
+        <div class="field" style="flex:1"><label>Quantité</label><input name="qty" placeholder="Ex. 12 kg" required/></div>
+        <div class="field" style="flex:1"><label>Prix (€) — 0 = gratuit</label><input name="price" type="number" min="0" value="0"/></div>
+      </div>
+      <div class="field"><label>Localisation</label><input name="loc" placeholder="Ville (CP)" required/></div>
+      <div class="field"><label>Modalité</label><select name="delivery"><option value="retrait">Retrait sur place</option><option value="livraison">Livraison</option><option value="les deux">Retrait ou livraison</option></select></div>
+      <div class="field"><label>Description</label><textarea name="desc" placeholder="État, conditionnement, disponibilité…"></textarea></div>
+      <button class="btn btn--block" type="submit">${svg(I.plus,18)} Publier l’annonce</button>
+    </form>
+  </section>`;
+}
+
+function emptyState(title, sub, tab, cta){
+  return `<div class="empty">${svg(I.leaf,76)}<b>${esc(title)}</b><span>${esc(sub)}</span>
+    ${tab?`<button class="btn btn--sm" data-${tab==='publish'||tab==='market'?'act':'tab'}="${tab==='publish'?'tryPublish':tab}">${esc(cta||'Voir')}</button>`:''}</div>`;
+}
+
+/* ============================================================
+   RENDU
+   ============================================================ */
+function render(){
+  const v=state.view; let html='';
+  switch(v.name){
+    case 'home': html=viewHome(); break;
+    case 'tri': html=viewTri(); break;
+    case 'triDetail': html=viewTriDetail(v.params.id); break;
+    case 'market': html=viewMarket(); break;
+    case 'product': html=viewProduct(v.params.id); break;
+    case 'waste': html=viewWasteDetail(v.params.id); break;
+    case 'cart': html=viewCart(); break;
+    case 'messages': html=viewMessages(); break;
+    case 'thread': html=viewThread(v.params.id); break;
+    case 'auth': html=viewAuth(); break;
+    case 'profile': html=viewProfile(); break;
+    case 'publish': html=viewPublish(); break;
+    default: html=viewHome();
+  }
+  el('screen').innerHTML=html;
+  el('nav').innerHTML=navBar();
+  // auto-scroll bas des fils de discussion
+  if(v.name==='thread'){ const c=el('screen'); c.scrollTop=c.scrollHeight; }
+}
+
+/* ============================================================
+   ÉVÉNEMENTS (délégation)
+   ============================================================ */
+document.addEventListener('click', e=>{
+  const tabBtn=e.target.closest('[data-tab]');
+  if(tabBtn){ setTab(tabBtn.dataset.tab); return; }
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  const act=a.dataset.act, id=a.dataset.id;
+  switch(act){
+    case 'back': back(); break;
+    case 'cart': go('cart'); break;
+    case 'messages': requireAuth('Connectez-vous pour accéder à la messagerie', ()=>go('messages')); break;
+    case 'product': go('product',{id}); break;
+    case 'waste': go('waste',{id}); break;
+    case 'triDetail': go('triDetail',{id}); break;
+    case 'marketWaste': setTab('market'); state.marketTab='wastes'; marketFilter='all'; render(); break;
+    case 'marketWasteCat': setTab('market'); state.marketTab='wastes'; marketFilter=id; render(); break;
+    case 'mtab': state.marketTab=id; marketFilter='all'; render(); break;
+    case 'filter': marketFilter=id; render(); break;
+    case 'fav': toggleFav(id, a); break;
+    case 'add': requireAuth('Connectez-vous pour ajouter au panier', ()=>addToCart(id)); break;
+    case 'qty': changeQty(id, +a.dataset.d); break;
+    case 'checkout': checkout(); break;
+    case 'contactSeller': requireAuth('Connectez-vous pour contacter le vendeur', ()=>openThread(id,true)); break;
+    case 'thread': requireAuth('Connectez-vous pour discuter', ()=>openThread(id)); break;
+    case 'tryPublish': requireAuth('Connectez-vous pour publier une annonce', ()=>go('publish')); break;
+    case 'authTab': state.authTab=id; render(); break;
+    case 'ptab': state.profTab=id; render(); break;
+    case 'theme': state.settings.theme=id; save.settings(); applyTheme(); render(); break;
+    case 'lang': state.settings.lang=id; state.lang=id; save.settings(); render(); toast(id==='fr'?'Langue : Français':'Language: English'); break;
+    case 'toggle': state.settings[id]=!state.settings[id]; save.settings(); render(); break;
+    case 'logout': state.user=null; save.user(); toast('Déconnecté'); setTab('home'); break;
+  }
+});
+/* Soumission de formulaires */
+document.addEventListener('submit', e=>{
+  const f=e.target.closest('[data-act]'); if(!f) return; e.preventDefault();
+  const act=f.dataset.act, data=Object.fromEntries(new FormData(f).entries());
+  if(act==='authForm'){ doAuth(data); }
+  else if(act==='publishForm'){ doPublish(data); }
+  else if(act==='sendForm'){ sendMessage(f.dataset.id, data.msg, f); }
+});
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function toggleFav(id, node){
+  if(state.favs.has(id)) state.favs.delete(id); else { state.favs.add(id); }
+  save.favs();
+  if(node){ node.classList.toggle('is-on', state.favs.has(id));
+    node.style.color = state.favs.has(id)?'var(--clay)':''; }
+  toast(state.favs.has(id)?'Ajouté aux favoris':'Retiré des favoris');
+}
+function addToCart(id){
+  const it=state.cart.find(i=>i.id===id);
+  if(it) it.qty++; else state.cart.push({id, qty:1});
+  save.cart(); render(); toast('Ajouté au panier');
+}
+function changeQty(id, d){
+  const it=state.cart.find(i=>i.id===id); if(!it) return;
+  it.qty+=d; if(it.qty<=0) state.cart=state.cart.filter(i=>i.id!==id);
+  save.cart(); render();
+}
+function checkout(){
+  state.purchases=[...new Set([...state.purchases, ...state.cart.map(i=>i.id)])];
+  state.cart=[]; save.purchases(); save.cart();
+  toast('Commande confirmée · merci pour la planète 🌍');
+  setTab('home');
+}
+/* Ouvre/crée un fil de discussion avec un vendeur */
+function openThread(id, seed){
+  if(!state.threads[id]){
+    const s=userById(id);
+    state.threads[id]=[{from:'them', text:`Bonjour ! Merci pour votre intérêt. Je suis ${s.name.split(' ')[0]}, dites-moi comment je peux vous aider 🌱`, ts:nowT()}];
+    save.threads();
+  }
+  go('thread',{id});
+}
+function sendMessage(id, text, form){
+  text=(text||'').trim(); if(!text) return;
+  if(!state.threads[id]) state.threads[id]=[];
+  state.threads[id].push({from:'me', text, ts:nowT()});
+  save.threads(); render();
+  // réponse automatique simulée du vendeur
+  setTimeout(()=>{
+    const s=userById(id);
+    const replies=["Bien sûr, c’est toujours disponible !","Je peux préparer ça pour demain.","Avec plaisir, on convient d’un point de retrait ?","Super, je vous réserve la quantité."];
+    state.threads[id].push({from:'them', text:replies[Math.floor(Math.random()*replies.length)], ts:nowT()});
+    save.threads(); if(state.view.name==='thread'&&state.view.params.id===id) render();
+  }, 900);
+}
+/* Authentification simulée (localStorage) */
+function doAuth(d){
+  const name=(d.name&&d.name.trim())||d.email.split('@')[0];
+  const hues=['#2E7D5B','#1E7A8C','#C46B8A','#B87A3D'];
+  state.user={ name, email:d.email, handle:name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+    hue:hues[Math.floor(Math.random()*hues.length)], bio:'', co2:34 };
+  save.user();
+  toast('Bienvenue, '+name.split(' ')[0]+' !');
+  setTab('profile');
+}
+/* Publication d'une annonce (ajoutée aux données mock en mémoire) */
+function doPublish(d){
+  const c=catById(d.cat);
+  const w={ id:'me'+Date.now(), title:d.title.trim(), cat:d.cat, hue:c.hue,
+    qty:d.qty.trim(), loc:d.loc.trim(), price:Math.max(0, +d.price||0),
+    delivery:d.delivery, status:'dispo', sellerId:'me', desc:(d.desc||'').trim() };
+  // sellerId 'me' → apparaît dans "Mes annonces"; on l'affiche aussi dans la marketplace
+  state.waste.unshift(w); save.waste();
+  USERS.push({id:'me', name:state.user.name, handle:'@'+state.user.handle, hue:state.user.hue, loc:d.loc.trim(), rating:5.0, sales:0, bio:state.user.bio});
+  toast('Annonce publiée ✅');
+  state.profTab='annonces'; setTab('profile');
+}
+
+/* ============================================================
+   PWA — enregistrement du service worker (silencieux si indisponible)
+   ============================================================ */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{/* mode démo / offline non critique */});
+  });
+}
+
+/* ---------- Démarrage ---------- */
+// S'assure que 'me' est connu si l'utilisateur avait déjà publié
+if(state.user && !USERS.find(u=>u.id==='me')){
+  USERS.push({id:'me', name:state.user.name, handle:'@'+(state.user.handle||''), hue:state.user.hue||'#2E7D5B', loc:'—', rating:5.0, sales:0, bio:state.user.bio});
+}
+render();
+</script>
+</body>
+</html>
