@@ -14,7 +14,6 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg"/>
   <link rel="apple-touch-icon" href="icons/icon-192.png"/>
   <style>
-    /* Reset minimal (l'app fournit le reste de son style) */
     *,*::before,*::after{box-sizing:border-box}
     html,body{margin:0;padding:0}
     img,svg{max-width:100%}
@@ -421,6 +420,96 @@ a{color:var(--brand); text-decoration:none}
 .install b{font-size:14px} .install span{font-size:11.5px; opacity:.9}
 .install button{margin-left:auto; background:#fff; color:var(--brand-strong); padding:8px 13px; border-radius:10px; font-weight:700; font-size:12.5px}
 
+/* ---- Scanner CTA ---- */
+.scan-cta{display:flex;align-items:center;gap:13px;width:100%;padding:14px 15px;border-radius:var(--radius);
+  background:linear-gradient(120deg,var(--brand),var(--ocean));color:#fff;box-shadow:var(--shadow);text-align:left}
+.scan-cta:active{transform:scale(.99)}
+.scan-cta__ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.scan-cta__tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.scan-cta__tx b{font-size:15.5px;font-weight:730}
+.scan-cta__tx span{font-size:12px;opacity:.92}
+.scan-cta__go{opacity:.9;flex:none}
+
+/* ---- Barre de recherche ---- */
+.searchbar{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:14px;background:var(--card);
+  border:1.5px solid var(--line);color:var(--ink-3)}
+.searchbar input{flex:1;min-width:0;border:none;background:none;outline:none;color:var(--ink);font-size:15px}
+.searchbar input::placeholder{color:var(--ink-3)}
+.searchbar input::-webkit-search-cancel-button{display:none}
+.searchbar__x{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card-2);color:var(--ink-2);flex:none}
+
+/* ---- Focus plastique ---- */
+.plastic-hero{display:block;width:100%;text-align:left;border-radius:var(--radius-lg);overflow:hidden;
+  position:relative;color:#fff;box-shadow:var(--shadow);isolation:isolate;min-height:150px}
+.plastic-hero__art{position:absolute;inset:0}
+.plastic-hero__art svg{width:100%;height:100%}
+.plastic-hero__body{position:relative;padding:18px;
+  background:linear-gradient(100deg, rgba(8,32,38,.72) 0%, rgba(8,32,38,.42) 52%, rgba(8,32,38,0) 90%)}
+.plastic-hero__body h2{font-size:22px;font-weight:770;letter-spacing:-.02em;margin:8px 0 6px;text-wrap:balance}
+.plastic-hero__body p{font-size:13px;line-height:1.45;margin:0 0 12px;max-width:26ch;color:rgba(255,255,255,.92)}
+.plastic-hero__go{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;
+  background:#fff;color:var(--ocean);padding:8px 13px;border-radius:11px}
+.plastic-hero__go svg{width:15px;height:15px}
+.badge--focus{background:rgba(255,255,255,.22);color:#fff}
+
+/* ---- Liste catégories ---- */
+.cat-list{display:flex;flex-direction:column;gap:10px;padding:0 18px 6px}
+.catrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:15px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.catrow:active{transform:scale(.99)}
+.catrow__ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.catrow__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.catrow__tx b{font-size:14.5px;font-weight:700}
+.catrow__tx span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catrow>svg{color:var(--ink-3);flex:none}
+
+/* ---- Scanner (viseur) ---- */
+.scan-view{position:relative;aspect-ratio:3/4;max-height:52vh;border-radius:var(--radius-lg);overflow:hidden;background:#0c1512}
+.scan-view video{width:100%;height:100%;object-fit:cover}
+.scan-reticle{position:absolute;inset:16%;pointer-events:none}
+.scan-reticle span{position:absolute;width:26px;height:26px;border:3px solid rgba(255,255,255,.92);border-radius:5px}
+.scan-reticle span:nth-child(1){top:0;left:0;border-right:none;border-bottom:none}
+.scan-reticle span:nth-child(2){top:0;right:0;border-left:none;border-bottom:none}
+.scan-reticle span:nth-child(3){bottom:0;left:0;border-right:none;border-top:none}
+.scan-reticle span:nth-child(4){bottom:0;right:0;border-left:none;border-top:none}
+.scan-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-size:12.5px;
+  font-weight:600;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.scan-fallback{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px;border-radius:var(--radius-lg);
+  background:var(--card-2);border:1.5px dashed var(--line)}
+.scan-fallback__art{width:70px;height:70px;border-radius:20px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.scan-fallback b{font-size:15px}
+.scan-fallback label{position:relative;overflow:hidden}
+
+/* ---- Analyse ---- */
+.scan-frame{position:relative;width:180px;height:180px;border-radius:22px;overflow:hidden;background:var(--card-2);box-shadow:var(--shadow)}
+.scan-frame img{width:100%;height:100%;object-fit:cover}
+.scan-frame>svg{width:100%;height:100%}
+.scan-frame.sm{width:74px;height:74px;border-radius:16px;flex:none}
+.scan-frame__ic{width:100%;height:100%;display:grid;place-items:center;color:#fff}
+.scan-laser{position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,var(--brand),transparent);
+  box-shadow:0 0 12px 2px var(--brand);animation:laser 1.4s ease-in-out infinite}
+@keyframes laser{0%{top:6%}50%{top:92%}100%{top:6%}}
+.spinner{width:34px;height:34px;border-radius:50%;border:3.5px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- Résultat transformation ---- */
+.scan-result{display:flex;gap:13px;align-items:center;padding:13px;border-radius:var(--radius);background:var(--card-2);border:1px solid var(--line)}
+.scan-mat{font-size:20px;font-weight:780;letter-spacing:-.02em;margin:2px 0 6px}
+.correct{margin-top:12px}
+.steps{display:flex;flex-direction:column;gap:0;padding:6px 18px 8px}
+.step{display:flex;gap:13px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.step__media{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none}
+.step__media svg{width:100%;height:100%}
+.step__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.step__n{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.step__tx b{font-size:14.5px;font-weight:700}
+.step__tx span{font-size:12.5px;color:var(--ink-3);line-height:1.4}
+.step__arrow{display:flex;justify-content:center;color:var(--ink-3);padding:3px 0}
+
+/* ---- Transitions swipe ---- */
+@keyframes slideL{from{opacity:.3;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:.3;transform:translateX(-26px)}to{opacity:1;transform:none}}
+
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 </style>
 
@@ -441,7 +530,9 @@ const $ = (s,r=document)=>r.querySelector(s);
 const el = id=>document.getElementById(id);
 /* Échappement anti-XSS : tout contenu dynamique/saisi passe par esc(). */
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = n => n===0 ? "Gratuit" : `${n.toLocaleString('fr-FR')} <span class="cur">€</span>`;
+/* Prix affichés en Franc CFA (FCFA / XOF). Les montants des données sont déjà en FCFA. */
+const money = n => n===0 ? "Gratuit" : `${Number(n).toLocaleString('fr-FR')} <span class="cur">FCFA</span>`;
+const eur = money; // alias rétro-compatible (les appels existants restent valides)
 const nowT = ()=> new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 
 /* ---------- Persistance localStorage (namespace gm.) ---------- */
@@ -482,7 +573,12 @@ const I = {
   spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3"/>',
   bolt:'<path d="M13 3 5 13h5l-1 8 8-11h-5l1-7Z"/>',
   history:'<path d="M4 12a8 8 0 1 0 3-6.2M4 5v3h3"/><path d="M12 8v4l3 2"/>',
-  chevR:'<path d="M9 5l7 7-7 7"/>'
+  chevR:'<path d="M9 5l7 7-7 7"/>',
+  chevD:'<path d="M6 9l6 6 6-6"/>',
+  cam:'<path d="M4 8.5A2 2 0 0 1 6 6.5h1.4l.9-1.6A1 1 0 0 1 10 4.4h4a1 1 0 0 1 .9.5l.8 1.6H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.4" r="3.1"/>',
+  scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',
+  install:'<path d="M12 3v11M8 10l4 4 4-4"/><path d="M5 20h14"/>',
+  down:'<path d="M12 4v12M7 11l5 5 5-5"/>'
 };
 const svg = (p,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ico = (name,w)=>svg(I[name]||"",w);
@@ -553,9 +649,40 @@ function productArt(kind,hue){
     book:'<g fill="#fff" opacity=".95"><rect x="74" y="46" width="52" height="60" rx="4"/><rect x="82" y="56" width="30" height="4" rx="2" opacity=".6"/><rect x="82" y="66" width="36" height="4" rx="2" opacity=".6"/><rect x="82" y="76" width="24" height="4" rx="2" opacity=".6"/></g>',
     pot:'<g fill="#fff" opacity=".95"><path d="M80 66h40l-5 40H85Z"/><rect x="78" y="60" width="44" height="8" rx="3"/><path d="M100 60c-3-10 3-16 10-16" fill="none" stroke="#fff" stroke-width="4"/></g>',
     table:'<g fill="#fff" opacity=".95"><rect x="66" y="60" width="68" height="9" rx="3"/><rect x="72" y="69" width="6" height="34"/><rect x="122" y="69" width="6" height="34"/></g>',
-    speaker:'<g fill="#fff" opacity=".95"><rect x="80" y="42" width="40" height="66" rx="8"/><circle cx="100" cy="60" r="9" opacity=".7"/><circle cx="100" cy="86" r="13" fill="none" stroke="#fff" stroke-width="4"/></g>'
+    speaker:'<g fill="#fff" opacity=".95"><rect x="80" y="42" width="40" height="66" rx="8"/><circle cx="100" cy="60" r="9" opacity=".7"/><circle cx="100" cy="86" r="13" fill="none" stroke="#fff" stroke-width="4"/></g>',
+    brick:'<g fill="#fff" opacity=".95"><rect x="66" y="58" width="68" height="34" rx="5"/></g><g fill="#fff" opacity=".5"><circle cx="80" cy="68" r="2.4"/><circle cx="96" cy="78" r="2"/><circle cx="112" cy="66" r="2.6"/><circle cx="120" cy="82" r="1.8"/><circle cx="88" cy="84" r="1.8"/><circle cx="104" cy="70" r="1.6"/></g>'
   };
   return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">${g}${bg}${S[kind]||S.book}</svg>`;
+}
+/* Grande illustration « plastique » (mise en avant) */
+function bigPlasticArt(){
+  return `<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="plg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C8CA0"/><stop offset="1" stop-color="#155E6E"/></linearGradient></defs>
+    <rect width="300" height="190" fill="url(#plg)"/>
+    <circle cx="250" cy="40" r="80" fill="#fff" opacity=".08"/><circle cx="40" cy="170" r="70" fill="#000" opacity=".08"/>
+    <g fill="#EAF6F8" opacity=".96">
+      <g transform="translate(96 40)"><path d="M6 0h12v6l4 6v52a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V12l4-6Z"/><rect x="4" y="30" width="16" height="3" fill="#2C8CA0"/></g>
+      <g transform="translate(140 34) scale(1.15)"><path d="M6 0h12v6l4 6v52a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V12l4-6Z"/><rect x="4" y="30" width="16" height="3" fill="#2C8CA0"/></g>
+      <g transform="translate(190 46) scale(.9)"><path d="M6 0h12v6l4 6v52a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V12l4-6Z"/><rect x="4" y="30" width="16" height="3" fill="#2C8CA0"/></g>
+    </g>
+    <g transform="translate(150 150)" fill="none" stroke="#EAF6F8" stroke-width="3.4" stroke-linecap="round" opacity=".9">
+      <path d="M-16-10 A18 18 0 0 1 14 6"/><path d="M14 2l1 7-7-1"/><path d="M16 8 A18 18 0 0 1-14 8"/><path d="M-14 12l-1-7 7 1"/></g>
+  </svg>`;
+}
+/* Illustration d'étape de transformation */
+function stepArt(kind, hue, catId){
+  const bg=`<rect width="120" height="120" fill="${hue}"/><circle cx="98" cy="24" r="34" fill="#fff" opacity=".1"/>`;
+  const W='#ffffff';
+  const M={
+    bottles:`<g fill="${W}" opacity=".95"><g transform="translate(30 34)"><path d="M4 0h9v4l3 5v33a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V9l3-5Z"/></g><g transform="translate(52 30) scale(1.05)"><path d="M4 0h9v4l3 5v33a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V9l3-5Z"/></g><g transform="translate(74 36) scale(.85)"><path d="M4 0h9v4l3 5v33a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V9l3-5Z"/></g></g>`,
+    flakes:`<g fill="${W}" opacity=".92">${[[34,42,10],[52,54,8],[70,40,9],[46,74,8],[74,68,10],[60,32,7],[86,54,7],[30,64,7]].map(([x,y,r])=>`<rect x="${x}" y="${y}" width="${r}" height="${r*0.7}" rx="2" transform="rotate(${(x+y)%60} ${x} ${y})"/>`).join('')}</g>`,
+    pellets:`<g fill="${W}" opacity=".92">${[[38,46],[50,44],[62,48],[44,58],[56,58],[68,56],[38,68],[50,70],[62,68],[74,62],[74,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`,
+    machine:`<g fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><rect x="30" y="44" width="44" height="34" rx="5"/><path d="M74 54h12v16H74"/><circle cx="46" cy="61" r="7"/><path d="M30 40l8-8h20l6 6"/></g>`,
+    collect:`<g transform="translate(30 30) scale(2.4)" fill="none" stroke="${W}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${CATICON[catId]||CATICON.plastic}</g>`,
+    process:`<g fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><circle cx="48" cy="52" r="15"/><path d="M48 40v-5M48 69v-5M60 52h5M36 52h-5M57 43l3-3M39 61l-3 3M57 61l3 3M39 43l-3-3"/><circle cx="76" cy="74" r="9"/><path d="M76 66v-4M76 86v-4M84 74h4M68 74h-4"/></g>`,
+    reborn:`<g fill="${W}" opacity=".95"><rect x="42" y="52" width="36" height="30" rx="5"/></g><g fill="none" stroke="${W}" stroke-width="3.4" stroke-linecap="round" opacity=".95"><path d="M60 30v10M50 36l6 6M70 36l-6 6M40 46h8M72 46h8"/></g>`
+  };
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${bg}${M[kind]||M.collect}</svg>`;
 }
 /* Vignette déchet (matière) */
 function wasteArt(cat,hue){
@@ -645,53 +772,107 @@ const USERS = [
 ];
 const userById = id => USERS.find(u=>u.id===id) || USERS[0];
 
-/* Produits recyclés (marketplace) */
+/* Produits recyclés (marketplace) — prix en FCFA, plastique mis en avant en premier */
 const PRODUCTS = [
-  {id:'p1', name:'Chaise Lagon', kind:'chair', hue:'#1E7A8C', price:89, sellerId:'u1', cat:'plastic',
+  {id:'p1', name:'Chaise Lagon', kind:'chair', hue:'#1E7A8C', price:58000, sellerId:'u1', cat:'plastic',
    materials:['Plastique océanique','Acier recyclé'], co2:12, feat:true,
    desc:"Assise moulée à partir de 4,2 kg de filets de pêche récupérés en Atlantique. Structure en acier de réemploi, finition mate."},
-  {id:'p2', name:'Étagère Forêt', kind:'shelf', hue:'#4B6B3A', price:145, sellerId:'u1', cat:'paper', // bois/carton pressé
-   materials:['Bois de palette','Panneau fibres recyclées'], co2:23, feat:true,
-   desc:"Modulable, montée sans colle. Bois de palettes normées poncé main et huile végétale."},
-  {id:'p3', name:'Lampe Halo', kind:'lamp', hue:'#3E8E6E', price:54, sellerId:'u2', cat:'glass',
-   materials:['Verre fondu recyclé','Laiton récupéré'], co2:7, feat:true,
-   desc:"Abat-jour soufflé dans du verre 100% recyclé. Douille laiton d’origine restaurée, LED basse conso."},
-  {id:'p4', name:'Sac Nomade', kind:'bag', hue:'#C46B8A', price:38, sellerId:'u3', cat:'textile',
-   materials:['Bâche publicitaire','Coton chuté'], co2:5, feat:false,
-   desc:"Cabas étanche cousu à partir de bâches événementielles. Pièce unique, doublure coton recyclé."},
-  {id:'p5', name:'Carnet Renaissance', kind:'book', hue:'#B87A3D', price:12, sellerId:'u2', cat:'paper',
-   materials:['Papier 100% recyclé','Reliure lin'], co2:2, feat:false,
-   desc:"120 pages en papier post-consommation non blanchi. Couverture cartonnée de réemploi."},
-  {id:'p6', name:'Pot Terra', kind:'pot', hue:'#6C7A89', price:22, sellerId:'u4', cat:'metal',
-   materials:['Aluminium refondu'], co2:6, feat:false,
-   desc:"Cache-pot filé dans de l’aluminium de canettes refondu. Léger, inaltérable, patine naturelle."},
-  {id:'p7', name:'Table Basse Onde', kind:'table', hue:'#2C6E8F', price:210, sellerId:'u1', cat:'plastic',
+  {id:'p7', name:'Table Basse Onde', kind:'table', hue:'#2C6E8F', price:138000, sellerId:'u1', cat:'plastic',
    materials:['HDPE recyclé pressé','Piètement acier'], co2:31, feat:true,
    desc:"Plateau terrazzo de plastique HDPE compressé, motif unique. Piètement acier de réemploi thermolaqué."},
-  {id:'p8', name:'Enceinte Boisée', kind:'speaker', hue:'#7B5EA8', price:79, sellerId:'u4', cat:'ewaste',
+  {id:'p9', name:'Brique Pavé Éco', kind:'brick', hue:'#2E7D5B', price:9000, sellerId:'u4', cat:'plastic',
+   materials:['Plastique mixte pressé','Sable recyclé'], co2:4, feat:true,
+   desc:"Pavé de construction pressé à partir de plastiques mélangés non recyclables autrement — 1,5 kg de déchets valorisés par brique."},
+  {id:'p3', name:'Lampe Halo', kind:'lamp', hue:'#3E8E6E', price:35000, sellerId:'u2', cat:'glass',
+   materials:['Verre fondu recyclé','Laiton récupéré'], co2:7, feat:false,
+   desc:"Abat-jour soufflé dans du verre 100% recyclé. Douille laiton d’origine restaurée, LED basse conso."},
+  {id:'p2', name:'Étagère Forêt', kind:'shelf', hue:'#4B6B3A', price:95000, sellerId:'u1', cat:'paper',
+   materials:['Bois de palette','Panneau fibres recyclées'], co2:23, feat:false,
+   desc:"Modulable, montée sans colle. Bois de palettes normées poncé main et huile végétale."},
+  {id:'p4', name:'Sac Nomade', kind:'bag', hue:'#C46B8A', price:25000, sellerId:'u3', cat:'textile',
+   materials:['Bâche publicitaire','Coton chuté'], co2:5, feat:false,
+   desc:"Cabas étanche cousu à partir de bâches événementielles. Pièce unique, doublure coton recyclé."},
+  {id:'p6', name:'Pot Terra', kind:'pot', hue:'#6C7A89', price:14000, sellerId:'u4', cat:'metal',
+   materials:['Aluminium refondu'], co2:6, feat:false,
+   desc:"Cache-pot filé dans de l’aluminium de canettes refondu. Léger, inaltérable, patine naturelle."},
+  {id:'p8', name:'Enceinte Boisée', kind:'speaker', hue:'#7B5EA8', price:52000, sellerId:'u4', cat:'ewaste',
    materials:['Composants DEEE reconditionnés','Coque bois recyclé'], co2:9, feat:false,
-   desc:"Enceinte Bluetooth assemblée à partir de haut-parleurs récupérés et testés. Coque bois de rebut."}
+   desc:"Enceinte Bluetooth assemblée à partir de haut-parleurs récupérés et testés. Coque bois de rebut."},
+  {id:'p5', name:'Carnet Renaissance', kind:'book', hue:'#B87A3D', price:7500, sellerId:'u2', cat:'paper',
+   materials:['Papier 100% recyclé','Reliure lin'], co2:2, feat:false,
+   desc:"120 pages en papier post-consommation non blanchi. Couverture cartonnée de réemploi."}
 ];
 
-/* Plateforme de déchets (petites annonces matières) */
+/* Plateforme de déchets (petites annonces matières) — prix en FCFA, plastique en tête */
 const WASTE = [
-  {id:'w1', title:'Palettes bois EUR — lot de 15', cat:'paper', hue:'#B87A3D', qty:'15 unités', loc:'Lyon (69)',
+  {id:'w5', title:'Bidons plastique HDPE', cat:'plastic', hue:'#2C8CA0', qty:'30 kg', loc:'Dakar (Plateau)',
+   price:13000, delivery:'les deux', status:'dispo', sellerId:'u2', desc:"Bidons alimentaires 5L rincés. Matière première broyable pour extrusion ou impression 3D."},
+  {id:'w9', title:'Bouteilles PET compactées', cat:'plastic', hue:'#2C8CA0', qty:'45 kg', loc:'Abidjan (Cocody)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u1', desc:"Bouteilles PET transparentes, compactées en balles. Idéales pour paillettes et fil 3D."},
+  {id:'w1', title:'Palettes bois — lot de 15', cat:'paper', hue:'#B87A3D', qty:'15 unités', loc:'Dakar (Ouakam)',
    price:0, delivery:'retrait', status:'dispo', sellerId:'u1', desc:"Palettes normées en bon état, idéales pour meubles ou jardinières. À retirer sur place, quai accessible."},
-  {id:'w2', title:'Bouteilles & bocaux en verre', cat:'glass', hue:'#3E8E6E', qty:'≈ 40 kg', loc:'Nantes (44)',
-   price:8, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Verre trié par couleur, propre. Parfait pour fusing ou refonte artisanale."},
-  {id:'w3', title:'Chutes de coton & lin', cat:'textile', hue:'#C46B8A', qty:'12 kg', loc:'Paris (75)',
-   price:15, delivery:'livraison', status:'dispo', sellerId:'u3', desc:"Chutes propres d’atelier de confection, tons neutres. Idéal patchwork, rembourrage, upcycling."},
-  {id:'w4', title:'Cartons ondulés à plat', cat:'paper', hue:'#A9762F', qty:'25 kg', loc:'Bordeaux (33)',
-   price:0, delivery:'retrait', status:'dispo', sellerId:'u4', desc:"Cartons secs et pliés, sans adhésif. Gratuit pour déménagement, paillage ou compost brun."},
-  {id:'w5', title:'Bidons plastique HDPE', cat:'plastic', hue:'#2C8CA0', qty:'30 kg', loc:'Marseille (13)',
-   price:20, delivery:'les deux', status:'dispo', sellerId:'u2', desc:"Bidons alimentaires 5L rincés. Matière première broyable pour extrusion ou impression 3D."},
-  {id:'w6', title:'Composants électroniques', cat:'ewaste', hue:'#7B5EA8', qty:'5 kg', loc:'Lille (59)',
-   price:45, delivery:'livraison', status:'vendu', sellerId:'u4', desc:"Cartes, condensateurs et connecteurs récupérés. Pour récupération de composants ou art."},
-  {id:'w7', title:'Canettes aluminium compactées', cat:'metal', hue:'#6C7A89', qty:'18 kg', loc:'Lyon (69)',
+  {id:'w2', title:'Bouteilles & bocaux en verre', cat:'glass', hue:'#3E8E6E', qty:'≈ 40 kg', loc:'Abidjan (Plateau)',
+   price:5000, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Verre trié par couleur, propre. Parfait pour fusing ou refonte artisanale."},
+  {id:'w7', title:'Canettes aluminium compactées', cat:'metal', hue:'#6C7A89', qty:'18 kg', loc:'Dakar (Médina)',
    price:0, delivery:'retrait', status:'dispo', sellerId:'u1', desc:"Canettes propres et compactées en balles. Aluminium prêt à refondre."},
-  {id:'w8', title:'Marc de café — collecte hebdo', cat:'organic', hue:'#5C9A3C', qty:'8 kg / sem.', loc:'Nantes (44)',
-   price:0, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Marc de café frais de torréfacteur. Excellent engrais / substrat pour pleurotes."}
+  {id:'w3', title:'Chutes de coton & lin', cat:'textile', hue:'#C46B8A', qty:'12 kg', loc:'Cotonou (Ganhi)',
+   price:10000, delivery:'livraison', status:'dispo', sellerId:'u3', desc:"Chutes propres d’atelier de confection, tons neutres. Idéal patchwork, rembourrage, upcycling."},
+  {id:'w4', title:'Cartons ondulés à plat', cat:'paper', hue:'#A9762F', qty:'25 kg', loc:'Lomé (Bè)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u4', desc:"Cartons secs et pliés, sans adhésif. Gratuit pour déménagement, paillage ou compost brun."},
+  {id:'w8', title:'Marc de café — collecte hebdo', cat:'organic', hue:'#5C9A3C', qty:'8 kg / sem.', loc:'Abidjan (Marcory)',
+   price:0, delivery:'retrait', status:'dispo', sellerId:'u2', desc:"Marc de café frais de torréfacteur. Excellent engrais / substrat pour pleurotes."},
+  {id:'w6', title:'Composants électroniques', cat:'ewaste', hue:'#7B5EA8', qty:'5 kg', loc:'Dakar (HLM)',
+   price:30000, delivery:'livraison', status:'vendu', sellerId:'u4', desc:"Cartes, condensateurs et connecteurs récupérés. Pour récupération de composants ou art."}
 ];
+
+/* ------------------------------------------------------------
+   Parcours de transformation par matière (fonction « Scanner mon déchet »)
+   ------------------------------------------------------------ */
+const TRANSFORM = {
+  plastic:{ intro:"Du flacon usagé à l’objet neuf, sans énergie fossile nouvelle.",
+    steps:[
+      {art:'bottles', name:'Collecte & tri', desc:"Séparation par résine (PET, HDPE…) et par couleur."},
+      {art:'flakes',  name:'Broyage en paillettes', desc:"Lavage puis broyage en fines paillettes propres."},
+      {art:'pellets', name:'Extrusion en granulés', desc:"Fonte et filage en granulés prêts à mouler."},
+      {art:'machine', name:'Fabrication', desc:"Moulage / pressage : mobilier, briques et objets du quotidien."}
+    ]},
+  paper:{ intro:"La fibre de cellulose se recycle jusqu’à 7 fois.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Cartons et papiers propres regroupés et pesés."},
+      {art:'process', name:'Mise en pâte', desc:"Défibrage à l’eau pour obtenir une pâte homogène."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Panneaux, carnets et emballages neufs."}
+    ]},
+  glass:{ intro:"Le verre se refond à l’infini sans perte de qualité.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Tri par couleur, retrait des bouchons."},
+      {art:'process', name:'Refonte', desc:"Concassage en calcin puis fusion au four."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Bouteilles, luminaires et carrelage."}
+    ]},
+  metal:{ intro:"Refondre l’aluminium économise 95 % d’énergie.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Canettes et conserves compactées."},
+      {art:'process', name:'Refonte', desc:"Fusion et coulée en lingots."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Pièces, pots et pièces détachées."}
+    ]},
+  organic:{ intro:"Le vivant nourrit le vivant : place au compost.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Épluchures et déchets verts séparés."},
+      {art:'process', name:'Compostage', desc:"Dégradation naturelle et aérée."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Terreau fertile et biogaz."}
+    ]},
+  ewaste:{ intro:"Un smartphone recèle jusqu’à 70 % de métaux récupérables.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Dépôt sécurisé, données effacées."},
+      {art:'process', name:'Démantèlement', desc:"Séparation des composants et métaux."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Pièces reconditionnées et métaux purs."}
+    ]},
+  textile:{ intro:"Réutiliser 1 kg de textile évite 11 kg de CO₂.",
+    steps:[
+      {art:'collect', name:'Collecte', desc:"Tri entre réemploi et recyclage matière."},
+      {art:'process', name:'Effilochage', desc:"Défibrage des textiles non réutilisables."},
+      {art:'reborn',  name:'Nouvelle vie', desc:"Isolants, accessoires et fil neuf."}
+    ]}
+};
 
 const FAQ = [
   {q:"Faut-il laver les emballages avant de les trier ?", a:"Non. Il suffit de bien les vider. Un rinçage n’est pas nécessaire et gaspille de l’eau : les centres de tri lavent la matière lors du recyclage."},
@@ -899,10 +1080,29 @@ function viewHome(){
       ${HOME_STATS.map(s=>`<div class="stat ${s.c}"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></div>`).join('')}
     </div>
 
-    ${!state.user?`<div class="install" data-tab="tri" role="button">
-      <div>${svg(I.spark,22)}</div>
-      <div><b>Nouveau ici ?</b><br><span>Découvrez comment bien trier vos déchets.</span></div>
-      <button data-tab="tri">Guides</button></div>`:''}
+    ${state.canInstall?`<div class="install"><div>${svg(I.install,22)}</div>
+      <div><b>Installer GreenMak</b><br><span>Accès hors-ligne, plein écran, sur votre écran d’accueil.</span></div>
+      <button data-act="install">Installer</button></div>`:''}
+
+    <div class="wrap" style="padding-bottom:2px">
+      <button class="scan-cta" data-act="openScan">
+        <span class="scan-cta__ic">${svg(I.cam,26)}</span>
+        <span class="scan-cta__tx"><b>Scanner un déchet</b><span>Photo → matière → transformations</span></span>
+        <span class="scan-cta__go">${svg(I.chevR,18)}</span>
+      </button>
+    </div>
+
+    <div class="wrap" style="padding-bottom:2px">
+      <button class="plastic-hero plastic-hero--home" data-act="triDetail" data-id="plastic">
+        <div class="plastic-hero__art">${bigPlasticArt()}</div>
+        <div class="plastic-hero__body">
+          <span class="badge badge--focus">${svg(I.spark,13)} Focus plastique</span>
+          <h2>Le plastique, notre priorité</h2>
+          <p>1ʳᵉ matière valorisée sur GreenMak. Apprenez à le trier et voyez ce qu’il devient.</p>
+          <span class="plastic-hero__go">Découvrir ${svg(I.chevR,16)}</span>
+        </div>
+      </button>
+    </div>
 
     <div class="between wrap" style="padding-bottom:6px">
       <div><h2 class="sec-title">${t('featured')}</h2><p class="sec-sub">Fabriqués à partir de déchets valorisés</p></div>
@@ -924,27 +1124,138 @@ function viewHome(){
 }
 
 function viewTri(){
+  const q=(state.triQuery||'').trim().toLowerCase();
+  const match=c=> !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+  const plastic=catById('plastic');
+  const showPlastic=match(plastic);
+  const others=CATS.filter(c=>c.id!=='plastic').filter(match);
   return `
   ${header({title:'Explication des tris', sub:'Guide du tri', actions:cartBtn()})}
   <section class="view">
-    <div class="guide-hero"><div class="guide-hero__art">${guideArt('#2E7D5B')}</div></div>
-    <div class="wrap" style="padding-bottom:4px">
-      <h2 class="sec-title">Trier, c’est déjà recycler</h2>
-      <p class="sec-sub">Choisissez une matière pour découvrir les bons gestes, les erreurs à éviter et l’impact environnemental.</p>
+    <!-- Scanner mon déchet -->
+    <div class="wrap" style="padding-bottom:6px">
+      <button class="scan-cta" data-act="openScan">
+        <span class="scan-cta__ic">${svg(I.cam,26)}</span>
+        <span class="scan-cta__tx"><b>Scanner mon déchet</b><span>Filmez un objet → découvrez ses transformations</span></span>
+        <span class="scan-cta__go">${svg(I.chevR,18)}</span>
+      </button>
     </div>
-    <div class="cat-grid">
-      ${CATS.map(c=>`
-        <button class="cat" data-act="triDetail" data-id="${c.id}" style="background:linear-gradient(135deg,${c.hue},${shade(c.hue,-26)})">
-          <div class="cat__blob"></div>
-          <div class="cat__icon">${svg(CATICON[c.id],34)}</div>
-          <div><div class="cat__name">${esc(c.name)}</div><div class="cat__n">${esc(c.n)}</div></div>
-        </button>`).join('')}
+    <!-- Recherche -->
+    <div class="wrap" style="padding-top:0;padding-bottom:8px">
+      <div class="searchbar">${svg(I.search,18)}
+        <input id="triSearch" type="search" placeholder="Rechercher une matière…" value="${esc(state.triQuery||'')}" aria-label="Rechercher une matière"/>
+        ${q?`<button class="searchbar__x" data-act="clearSearch" aria-label="Effacer">${svg(I.x,16)}</button>`:''}
+      </div>
     </div>
-
-    <div class="wrap"><h2 class="sec-title">Astuces & questions fréquentes</h2></div>
+    <!-- Mise en avant du plastique -->
+    ${showPlastic?`<div class="wrap" style="padding-top:2px">
+      <button class="plastic-hero" data-act="triDetail" data-id="plastic">
+        <div class="plastic-hero__art">${bigPlasticArt()}</div>
+        <div class="plastic-hero__body">
+          <span class="badge badge--focus">${svg(I.spark,13)} Priorité n°1</span>
+          <h2>Plastique</h2>
+          <p>La matière la plus valorisable de la plateforme — ${esc(plastic.n)}. Bien le trier, c’est déjà le transformer.</p>
+          <span class="plastic-hero__go">Voir le guide ${svg(I.chevR,16)}</span>
+        </div>
+      </button></div>`:''}
+    <!-- Autres matières -->
+    ${others.length?`<div class="wrap" style="padding-bottom:4px"><h3 class="sec-title">${q?'Résultats':'Autres matières'}</h3></div>
+    <div class="cat-list">
+      ${others.map(c=>`<button class="catrow" data-act="triDetail" data-id="${c.id}">
+        <span class="catrow__ic" style="background:linear-gradient(135deg,${c.hue},${shade(c.hue,-26)})">${svg(CATICON[c.id],22)}</span>
+        <span class="catrow__tx"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></span>
+        ${svg(I.chevR,18)}
+      </button>`).join('')}
+    </div>`:''}
+    ${(!showPlastic && !others.length)?emptyState('Aucune matière trouvée','Essayez un autre mot-clé (« bouteille », « carton »…).'):''}
+    <!-- FAQ -->
+    ${!q?`<div class="wrap"><h2 class="sec-title">Astuces & questions fréquentes</h2></div>
     <div class="wrap stack" style="padding-top:0">
       ${FAQ.map(f=>`<details class="acc"><summary>${esc(f.q)}<span class="plus">${svg(I.plus,18)}</span></summary><p>${esc(f.a)}</p></details>`).join('')}
+    </div>`:''}
+    <div style="height:8px"></div>
+  </section>`;
+}
+
+/* Scanner : viseur caméra (getUserMedia) avec repli fichier / démo */
+function viewScan(){
+  return `
+  ${header({title:'Scanner mon déchet', back:true})}
+  <section class="view">
+    <div class="wrap stack">
+      <div id="scanLive" class="scan-view">
+        <video id="scanVideo" playsinline autoplay muted></video>
+        <div class="scan-reticle"><span></span><span></span><span></span><span></span></div>
+        <div class="scan-hint">Cadrez le déchet dans le viseur</div>
+      </div>
+      <div id="scanFallback" class="scan-fallback" hidden>
+        <div class="scan-fallback__art">${svg(I.cam,40)}</div>
+        <b>Caméra indisponible ici</b>
+        <span class="muted" style="font-size:13px;text-align:center">Prenez une photo ou choisissez une image de votre déchet.</span>
+        <label class="btn btn--block" style="margin-top:6px">
+          ${svg(I.cam,18)} Prendre / choisir une photo
+          <input id="scanFile" type="file" accept="image/*" capture="environment" hidden/>
+        </label>
+      </div>
+      <button id="scanCapture" class="btn btn--block" data-act="capture">${svg(I.scan,18)} Analyser le déchet</button>
+      <button class="btn btn--ghost btn--block" data-act="demoScan">Essayer avec un exemple</button>
+      <p class="muted" style="font-size:11.5px;text-align:center;line-height:1.5">🔒 L’analyse est simulée et 100 % locale : aucune image n’est envoyée ni stockée.</p>
     </div>
+  </section>`;
+}
+
+/* Résultat : matière détectée + parcours de transformation */
+function viewTransform(){
+  const cat=catById(state.scanCat||'plastic');
+  const conf=state.scanConf||92;
+  if(state.analyzing){
+    return `${header({title:'Analyse', back:true})}
+    <section class="view">
+      <div class="wrap stack" style="align-items:center;text-align:center;padding-top:24px">
+        <div class="scan-frame">${state.scanImg?`<img src="${state.scanImg}" alt="Déchet scanné"/>`:bigPlasticArt()}<div class="scan-laser"></div></div>
+        <div class="spinner"></div>
+        <b style="font-size:16px">Identification de la matière…</b>
+        <span class="muted" style="font-size:13px">Analyse locale — aucune image envoyée 🔒</span>
+      </div>
+    </section>`;
+  }
+  const tr=TRANSFORM[cat.id]||TRANSFORM.plastic;
+  const into=PRODUCTS.filter(p=>p.cat===cat.id).slice(0,5);
+  return `${header({title:'Transformations', back:true})}
+  <section class="view">
+    <div class="wrap">
+      <div class="scan-result">
+        <div class="scan-frame sm">${state.scanImg?`<img src="${state.scanImg}" alt="Déchet scanné"/>`:`<div class="scan-frame__ic" style="background:linear-gradient(135deg,${cat.hue},${shade(cat.hue,-26)})">${svg(CATICON[cat.id],34)}</div>`}</div>
+        <div style="flex:1">
+          <span class="eyebrow">Matière détectée</span>
+          <div class="scan-mat">${esc(cat.name)}</div>
+          <span class="badge badge--eco">${svg(I.check,13)} ${conf}% de confiance</span>
+        </div>
+      </div>
+      <div class="correct">
+        <span class="muted" style="font-size:12.5px">Ce n’est pas ça ? Corrigez :</span>
+        <div class="chips-row" style="padding:8px 0 0">
+          ${CATS.map(c=>`<button class="chip ${c.id===cat.id?'is-on':''}" data-act="setScanCat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="wrap" style="padding-bottom:2px"><h3 class="sec-title">♻️ Parcours de transformation</h3>
+      <p class="sec-sub">${esc(tr.intro)}</p></div>
+    <div class="steps">
+      ${tr.steps.map((s,i)=>`
+        <div class="step">
+          <div class="step__media">${stepArt(s.art, cat.hue, cat.id)}</div>
+          <div class="step__tx"><span class="step__n">Étape ${i+1}</span><b>${esc(s.name)}</b><span>${esc(s.desc)}</span></div>
+        </div>
+        ${i<tr.steps.length-1?`<div class="step__arrow">${svg(I.chevD,18)}</div>`:''}`).join('')}
+    </div>
+    <div class="wrap" style="padding-bottom:4px"><h3 class="sec-title">Ce que ça peut devenir</h3></div>
+    ${into.length?`<div class="scroller">${into.map(p=>productCard(p)).join('')}</div>`:'<div class="wrap muted" style="font-size:13px">Filière en cours de structuration près de chez vous.</div>'}
+    <div class="wrap stack" style="padding-top:12px">
+      <button class="btn btn--block" data-act="goMarketCat" data-id="${cat.id}">${svg(I.market,18)} Voir les produits « ${esc(cat.name)} »</button>
+      <button class="btn btn--ghost btn--block" data-act="openScan">${svg(I.cam,18)} Scanner un autre déchet</button>
+    </div>
+    <div style="height:8px"></div>
   </section>`;
 }
 
@@ -1119,11 +1430,11 @@ function viewCart(){
       </div>`).join('')}
     </div>
     <div class="summary">
-      <div class="between"><span class="muted">Sous-total</span><span class="price">${total.toLocaleString('fr-FR')} €</span></div>
+      <div class="between"><span class="muted">Sous-total</span><span class="price">${total.toLocaleString('fr-FR')} FCFA</span></div>
       <div class="between"><span class="muted">Livraison bas-carbone</span><span class="price" style="color:var(--brand)">Offerte</span></div>
       <div class="between"><span class="badge badge--co2">${svg(I.co2,13)} −${co2} kg CO₂ évités</span></div>
       <div class="divider"></div>
-      <div class="between"><span class="total">Total</span><span class="total price">${total.toLocaleString('fr-FR')} €</span></div>
+      <div class="between"><span class="total">Total</span><span class="total price">${total.toLocaleString('fr-FR')} FCFA</span></div>
     </div>
     <div class="wrap"><button class="btn btn--block" data-act="checkout">${svg(I.check,18)} ${t('order')}</button></div>
   </section>`;
@@ -1251,6 +1562,13 @@ function viewSettingsPanel(){
       <div class="set-txt"><b>Géolocalisation</b><span>Annonces autour de moi</span></div>
       <button class="switch ${st.geoloc?'is-on':''}" data-act="toggle" data-id="geoloc" role="switch" aria-checked="${st.geoloc}" aria-label="Géolocalisation"></button></div>
   </div>
+  <div class="set-group">
+    <button class="set-row" data-act="install" style="width:100%;text-align:left;background:none">
+      <div class="set-ic">${svg(I.install,18)}</div>
+      <div class="set-txt"><b>Installer l’application</b><span>Ajouter GreenMak à l’écran d’accueil</span></div>
+      ${svg(I.chevR,18)}
+    </button>
+  </div>
   <div class="wrap"><button class="btn btn--outline btn--block" data-act="logout" style="box-shadow:inset 0 0 0 1.5px var(--danger);color:var(--danger)">${svg(I.logout,18)} ${t('logout')}</button></div>`;
 }
 
@@ -1285,10 +1603,14 @@ function emptyState(title, sub, tab, cta){
    ============================================================ */
 function render(){
   const v=state.view; let html='';
+  // Arrêt de la caméra quand on quitte le scanner
+  if(window.__scanActive && v.name!=='scan') stopScanner();
   switch(v.name){
     case 'home': html=viewHome(); break;
     case 'tri': html=viewTri(); break;
     case 'triDetail': html=viewTriDetail(v.params.id); break;
+    case 'scan': html=viewScan(); break;
+    case 'transform': html=viewTransform(); break;
     case 'market': html=viewMarket(); break;
     case 'product': html=viewProduct(v.params.id); break;
     case 'waste': html=viewWasteDetail(v.params.id); break;
@@ -1302,8 +1624,14 @@ function render(){
   }
   el('screen').innerHTML=html;
   el('nav').innerHTML=navBar();
+  // animation de glissement lors d'un swipe entre onglets
+  if(state.__slide){ const s=el('screen').querySelector('.view');
+    if(s) s.style.animation = state.__slide==='left'?'slideL .26s ease both':'slideR .26s ease both';
+    state.__slide=null; }
   // auto-scroll bas des fils de discussion
   if(v.name==='thread'){ const c=el('screen'); c.scrollTop=c.scrollHeight; }
+  // démarrage de la caméra à l'entrée du scanner
+  if(v.name==='scan') startScanner();
 }
 
 /* ============================================================
@@ -1321,6 +1649,13 @@ document.addEventListener('click', e=>{
     case 'product': go('product',{id}); break;
     case 'waste': go('waste',{id}); break;
     case 'triDetail': go('triDetail',{id}); break;
+    case 'openScan': go('scan'); break;
+    case 'capture': captureScan(); break;
+    case 'demoScan': analyzeScan(null); break;
+    case 'setScanCat': state.scanCat=id; render(); break;
+    case 'clearSearch': state.triQuery=''; render(); setTimeout(()=>document.getElementById('triSearch')?.focus(),0); break;
+    case 'goMarketCat': stopScanner(); setTab('market'); state.marketTab='products'; marketFilter=id; render(); break;
+    case 'install': installApp(); break;
     case 'marketWaste': setTab('market'); state.marketTab='wastes'; marketFilter='all'; render(); break;
     case 'marketWasteCat': setTab('market'); state.marketTab='wastes'; marketFilter=id; render(); break;
     case 'mtab': state.marketTab=id; marketFilter='all'; render(); break;
@@ -1418,6 +1753,99 @@ function doPublish(d){
   USERS.push({id:'me', name:state.user.name, handle:'@'+state.user.handle, hue:state.user.hue, loc:d.loc.trim(), rating:5.0, sales:0, bio:state.user.bio});
   toast('Annonce publiée ✅');
   state.profTab='annonces'; setTab('profile');
+}
+
+/* ============================================================
+   SCANNER — caméra + analyse simulée + parcours de transformation
+   ============================================================ */
+let scanStream=null;
+async function startScanner(){
+  const v=document.getElementById('scanVideo'); if(!v) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showScanFallback(); return; }
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+    v.srcObject=scanStream; window.__scanActive=true;
+  }catch(e){ showScanFallback(); }   // permission refusée / iframe sans caméra → repli fichier
+}
+function showScanFallback(){
+  document.getElementById('scanLive')?.setAttribute('hidden','');
+  const fb=document.getElementById('scanFallback'); if(fb) fb.hidden=false;
+}
+function stopScanner(){ try{ scanStream && scanStream.getTracks().forEach(t=>t.stop()); }catch(e){} scanStream=null; window.__scanActive=false; }
+function captureScan(){
+  const v=document.getElementById('scanVideo');
+  if(v && v.videoWidth){                          // capture d'une image de la caméra
+    const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    analyzeScan(c.toDataURL('image/jpeg',0.7));
+  } else {
+    const f=document.getElementById('scanFile');
+    if(f) f.click(); else analyzeScan(null);       // sinon fichier, sinon démo
+  }
+}
+/* Analyse simulée (aucune IA/serveur) — biaisée vers le plastique, matière prioritaire */
+function analyzeScan(dataURL){
+  stopScanner();
+  state.scanImg = dataURL || null;
+  state.scanCat = 'plastic';
+  state.scanConf = 88 + Math.floor(Math.random()*9); // 88–96 %
+  state.analyzing = true;
+  go('transform');
+  setTimeout(()=>{ state.analyzing=false; if(state.view.name==='transform') render(); }, 1500);
+}
+
+/* Recherche de matière (Tri) — mise à jour en direct sans perdre le focus */
+document.addEventListener('input', e=>{
+  if(e.target.id==='triSearch'){
+    state.triQuery=e.target.value;
+    const pos=e.target.selectionStart;
+    render();
+    const n=document.getElementById('triSearch');
+    if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} }
+  }
+});
+/* Sélection d'une image pour le scanner (repli) */
+document.addEventListener('change', e=>{
+  if(e.target.id==='scanFile' && e.target.files && e.target.files[0]){
+    const r=new FileReader(); r.onload=ev=>analyzeScan(ev.target.result); r.readAsDataURL(e.target.files[0]);
+  }
+});
+
+/* ============================================================
+   NAVIGATION PAR SWIPE HORIZONTAL entre les 4 onglets
+   ============================================================ */
+(function(){
+  const scr=el('screen'); const roots=['home','tri','market','profile'];
+  const noSwipe='.scroller,.chips-row,.tabs,.segment,.seg-mini,.qty,.chat,.composer,.scan-view,video,input,textarea,select,.acc,.steps';
+  let x0=0,y0=0,t0=0,track=false;
+  scr.addEventListener('touchstart',e=>{ const t=e.changedTouches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); track=!e.target.closest(noSwipe); },{passive:true});
+  scr.addEventListener('touchend',e=>{
+    if(!track) return; const t=e.changedTouches[0];
+    const dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
+    if(dt>700 || Math.abs(dx)<64 || Math.abs(dx) < Math.abs(dy)*1.7) return;
+    if(!roots.includes(state.view.name)) return;
+    const i=roots.indexOf(state.tab); if(i<0) return;
+    if(dx<0 && i<roots.length-1){ state.__slide='left'; setTab(roots[i+1]); }
+    else if(dx>0 && i>0){ state.__slide='right'; setTab(roots[i-1]); }
+  },{passive:true});
+})();
+
+/* ============================================================
+   PWA — invite d'installation (Android/Chrome/Edge) + repli
+   ============================================================ */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; state.canInstall=true;
+  if(['home','profile'].includes(state.view.name)) render(); });
+window.addEventListener('appinstalled', ()=>{ deferredPrompt=null; state.canInstall=false; toast('Application installée 🎉'); });
+async function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt(); let r; try{ r=await deferredPrompt.userChoice; }catch(_){}
+    deferredPrompt=null; state.canInstall=false;
+    toast(r&&r.outcome==='accepted'?'Installation lancée ✅':'Installation annulée', !!(r&&r.outcome==='accepted'));
+    render();
+  } else {
+    toast("Menu du navigateur → « Installer l’application » / « Ajouter à l’écran d’accueil »", true);
+  }
 }
 
 /* ============================================================
